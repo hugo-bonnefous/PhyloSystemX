@@ -47,18 +47,18 @@ PhyloSystemX provides 3 different algorithms. The user can choose one, or combin
 In brief, PhyloSystemX works as follows:
 1. For every internal node of the tree, **infer existing orthogroups** based on input data (input networks + optional list of orthogroups in leaves, if provided). This computation uses Dollo's parsimony algorithm.
 2. For every internal node of the tree, **infer existing interactions** between orthogroups, using one of the three algorithms.
-   - Dollo's parsimony algorithm
+   - Interactions As Orthologs algorithm
    - Sankoff's parsimony algorithm
    - Neighborhood Conservation algorithm
 3. Write output files
 
-### "Interactions as orthologs" algorithm
-- **Principle:** a given interaction is supposed to have appeared only once, so it dates back to the last common ancestor of all species still having it. Then, it has been either conserved or lost (and we minimized the number of losses).
+### Interactions As Orthologs algorithm
+- **Principle:** a given interaction is supposed to have appeared only once, so it dates back to the last common ancestor of all species still having it. Then, it has been either conserved or lost (and we minimize the number of losses).
 - **Underlying evolutionary hypotheses:** interactions are rigid during evolutionary times and do not rewire a lot.
 
 ### Sankoff's parsimony algorithm
 - **Principle:** a given interaction can appear and disappear multiple times along a lineage. The distribution of the interaction among leaves informs where it has been lost or gained. Gaining or losing an interaction has a parsimony cost, and the Sankoff's algorithm is used to compute the least-cost state for each edge ("existing" vs "not existing"), for each internal node.
-- **Underlying evolutionary hypotheses:** interactions can rewire during evolution. They might be flexible objects, but only their distribution among leaves will tell us how much.
+- **Underlying evolutionary hypotheses:** interactions can rewire during evolution. They might be flexible objects, but only their distribution among leaves will tell us how much they are flexible objects.
 
 ### Neighborhood Conservation algorithm
 - **Principle:** 
@@ -66,6 +66,46 @@ In brief, PhyloSystemX works as follows:
 
 ## What are the performances of PhyloSystemX? Is it reliable?
 If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished).
+
+## Installation
+
+## Usage
+```
+PSX_AncestralNetworksInference_sep2023.py [-h] [-tree TREE] [-table_leafname_filename TABLE_LEAFNAME_FILENAME]
+                                                 [-output_directory OUTPUT_DIRECTORY] [-directed DIRECTED]
+                                                 [-inference_method INFERENCE_METHOD] [-cost_gain COST_GAIN] [-cost_loss COST_LOSS]
+                                                 [-alpha ALPHA] [-table_leafname_orthogroups TABLE_LEAFNAME_ORTHOGROUPS]
+                                                 [-rename_internal_treenodes RENAME_INTERNAL_TREENODES] [-verbose VERBOSE]
+
+This program is a tool inferring ancestral interaction networks, using input interaction networks and their phylogenetic tree.
+Please, read the documentation for more details.
+
+optional arguments:
+  -h, --help            show this help message and exit
+  -tree TREE            File path to a rooted phylogenetic tree in newick format.
+  -table_leafname_filename TABLE_LEAFNAME_FILENAME
+                        Path to a csv table linking network files (as file paths) to leaves of the phylogenetic tree (as leaf
+                        names). One network per line in the following format: leaf_name;network_file_path
+  -output_directory OUTPUT_DIRECTORY
+                        Path to an output directory (empty) to store result files. The directory will be used if it already exists,
+                        created elseway.
+  -directed DIRECTED    Optional. Are edges directed or not? True (directed) / False (not directed, default).
+  -inference_method INFERENCE_METHOD
+                        Optional. Describe the inference method you want to apply between 'simple_Sankoff', 'simple_Dollo',
+                        'simple_neighborhood', 'simple_all' and 'hierarchic_neighborhood'. Please, refer to documentation for
+                        further details.
+  -cost_gain COST_GAIN  Optional. Cost of gaining an interaction for Sankoff's computation (default to 1).
+  -cost_loss COST_LOSS  Optional. Cost of losing an interaction for Sankoff's computation (default to 1).
+  -alpha ALPHA          Optional. Alpha is the threshold to consider a node has a significant neighborhood conservation. H0 ('It is
+                        easy to obtain such neighborhood conservation by random for this node') is rejected if p-value < alpha.
+                        Default: alpha=0.01.
+  -table_leafname_orthogroups TABLE_LEAFNAME_ORTHOGROUPS
+                        Optional. Path to a file listing orthogroups known to exist in leaves of the tree. One leaf per line, in
+                        the following format: leaf_name;group1,group2,group3...
+  -rename_internal_treenodes RENAME_INTERNAL_TREENODES
+                        Optional. Allow algorithm to rename all internal nodes of the tree? True (default) / False.
+  -verbose VERBOSE      Optional. Activate self-description of ongoing process? True (default) / False.
+```
 
 ## Other questions
 You want to use PhyloSystemX but feel like some information is missing? Please, contact me!
