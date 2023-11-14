@@ -101,7 +101,7 @@ In brief, PhyloSystemX works as follows:
 If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished).
 
 ## License
-This work is licensed under CC BY-NC-SA 4.0 
+
 
 ## Other questions
 You want to use PhyloSystemX but feel like some information is missing? Please, contact me!
