@@ -9,7 +9,7 @@ If you want to learn more about PhyloSystemX performances, or if you want to use
 
 **Output:** an inferred ancestral **interaction network** for **every internal node** of the input phylogenetic tree.
 
-**How it works:** PhyloSystemX uses **(1) the interaction networks** of species and **(2) the structure of the phylogenetic tree** to infer when interactions appeared and disapeared during the evolution of networks, using **three different algorithms** (see below "What are the inference algorithms of PhyloSystemX?").
+**How it works:** PhyloSystemX uses **(1) the interaction networks** of species and **(2) the topology of the phylogenetic tree** to infer when interactions appeared and disapeared during the evolution of networks, using **three different algorithms** (see below "What are the inference algorithms of PhyloSystemX?").
 
 To compare interactions (more generally: edges) between networks that have different genes (more generally: vertices), we need to map genes across species. To do so, PhyloSystemX uses orthogroups: if two different genes in two different species belong to the same orthogroup, they are described under the same name in their corresponding networks (i.e. the name of the orthogroup).
 >[!NOTE]
