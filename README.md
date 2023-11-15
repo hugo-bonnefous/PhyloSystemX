@@ -94,8 +94,8 @@ In brief, PhyloSystemX works as follows:
 - **Underlying evolutionary hypotheses:** interactions can rewire during evolution. They might be flexible objects, but only their distribution among leaves will tell us how much they have been flexible during evolution.
 
 ### Neighborhood Conservation algorithm
-- **Principle:** 
-- **Underlying evolutionary hypotheses:** interactions rewire during evolution, making difficult to infer their ancestral states.
+- **Principle:** a single interaction can appear independently multiple times. But for a given vertex, it is highly improbable that all its interactions appear altogether independently in different branches of the tree. If the neighborhood of a node is conserved, the set of its interactions probably is an evolutionary signal. If the neighborhood of a node is not conserved, the set of its interactions is probably obtained by random rewiring. We use this conservation of neighborhood to give a score to edges.
+- **Underlying evolutionary hypotheses:** interactions rewire randomly during evolution, making difficult to infer their ancestral states if we study them one-by-one. However, a topological signature of biological information is detectable around a node.
 
 ## What are the performances of PhyloSystemX? Is it reliable?
 If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished).
