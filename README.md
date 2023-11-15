@@ -68,7 +68,7 @@ optional arguments:
 
 ### Outputs
 - An **output directory** with:
-  - A file **"tree_with_internal_nodes.nwk"**. This file contains a copy of the input newick tree, where internal nodes have been (re)named (if the optional input "-rename_internal_treenodes" is true, the default option). This is done to give an ID to every internal node of the tree.
+  - A file **"tree_with_internal_nodes.nwk"**. This file contains a copy of the input newick tree, where internal nodes have been renamed (if the optional input "-rename_internal_treenodes" is true, the default option). This is done to make sure every internal node of the tree has an ID.
   - A file **orthogroups_in_ancestral_networks.csv**. This file contains the list of all orthogroups inferred from input data, for every internal node of the tree (one treenode per line: `treenode;orthogroup_1,orthogroup2,...\n`).
   - A directory **Inferred_ancestral_networks/** with:
     - Files **inferred_network_[treenode].csv** (one file per internal node of the tree), containing inferred ancestral interaction networks (one interaction per line: `orthogroup_1;orthogroup_2\n`).
