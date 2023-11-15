@@ -1,6 +1,6 @@
 # PhyloSystemX
 
-PhyloSystemX is a tool to infer ancestral interaction networks from extant interaction networks. It is based on the idea of "phylosystemics" as introduced in [Watson et al., 2020](https://doi.org/10.1016/j.tim.2019.10.011).
+PhyloSystemX is a tool to infer ancestral interaction networks from extant interaction networks. It is named after the idea of "phylosystemics" as introduced in [Watson et al., 2020](https://doi.org/10.1016/j.tim.2019.10.011).
 
 If you want to learn more about PhyloSystemX performances, or if you want to use and cite this tool, please refer to [Bonnefous et al., 202X]() (yet unpublished).
 
