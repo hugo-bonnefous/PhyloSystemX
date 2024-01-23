@@ -59,7 +59,7 @@ optional arguments:
 - A **phylogenetic tree** of species of the dataset.
   - Name of the argument: `-tree`
   - Format of the tree file: newick
-- A file **mapping species/leaf names to networks files**.
+- A file **mapping species names to network files**, so the program can find network files on your computer and link them to the correct species names.
   - Name of the argument: `-table_leafname_filename`
   - Format of the file: one line per species (`species_name;path_to_network_file\n`), where species_name is the name of a leaf (as written in the phylogenetic tree) and path_to_network_file is the path to the file containing the corresponding interaction network.
   - Format of each interaction network: the file is an edge list with one line per edge/interaction (`orthogroup_1;orthogroup_2\n`).
