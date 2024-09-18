@@ -836,8 +836,18 @@ def recursive_computing_of_possible_edge_confidence_score(mapping_node_to_edge_c
 def write_output_files_simple_Sankoff(outdir, tree, mapping_inferred_state_of_edges_on_tree_nodes_Sankoff, mapping_nodes_to_orthogroups):
 
     path_directory_networks = str(outdir) + "Inferred_ancestral_networks/"
+    path_directory_1 = path_directory_networks + "Networks_inferred_with_detailed_scores_(full_edge_list_+_scores)/"
+    path_directory_2 = path_directory_networks + "Networks_inferred_using_Sankoff_permissive_(full_edge_list)/"
+    path_directory_3 = path_directory_networks + "Networks_inferred_using_Sankoff_stringent_(filtered_edge_list)/"
+
     if not os.path.exists(path_directory_networks):
         os.makedirs(path_directory_networks)
+    if not os.path.exists(path_directory_1):
+        os.makedirs(path_directory_1)
+    if not os.path.exists(path_directory_2):
+        os.makedirs(path_directory_2)
+    if not os.path.exists(path_directory_3):
+        os.makedirs(path_directory_3)
     path_groups_in_networks = str(outdir) + "orthogroups_in_ancestral_networks.csv"
     path_nodename_filename = str(outdir) + "table_node_to_inferred_network.csv"
 
@@ -856,11 +866,18 @@ def write_output_files_simple_Sankoff(outdir, tree, mapping_inferred_state_of_ed
     for treenode in tree.preorder_internal_node_iter(): # for all internal nodes
         node_label = str(treenode.label)
 
-        network_path = str(path_directory_networks) + "inferred_network_" + str(node_label) + ".csv"
-        outfile_paths_to_networks.write(str(node_label) + ";" + str(network_path) + "\n")
+        network_path_1 = str(path_directory_1) + "inferred_network_" + str(node_label) + ".csv"
+        network_path_2 = str(path_directory_2) + "inferred_network_" + str(node_label) + ".csv"
+        network_path_3 = str(path_directory_3) + "inferred_network_" + str(node_label) + ".csv"
 
-        network_file = open(network_path, "w")
-        network_file.write("Group1;Group2;Sankoff_state\n")
+        outfile_paths_to_networks.write(str(node_label) + ";" + str(network_path_1) + "\n")
+
+        network_file_1 = open(network_path_1, "w")
+        network_file_1.write("Group1;Group2;Sankoff_state\n")
+        network_file_2 = open(network_path_2, "w")
+        network_file_2.write("Group1;Group2\n")
+        network_file_3 = open(network_path_3, "w")
+        network_file_3.write("Group1;Group2\n")
 
         set_edges_Sankoff = set( [ edge for edge in mapping_inferred_state_of_edges_on_tree_nodes_Sankoff[node_label] if mapping_inferred_state_of_edges_on_tree_nodes_Sankoff[node_label][edge] != 0 ] )
 
@@ -871,9 +888,14 @@ def write_output_files_simple_Sankoff(outdir, tree, mapping_inferred_state_of_ed
             group1, group2 = str(groups[0]), str(groups[1])
             edge_state_Sankoff = str(mapping_inferred_state_of_edges_on_tree_nodes_Sankoff[node_label][edge])
             
-            network_file.write(";".join([group1, group2, edge_state_Sankoff]) + "\n")
+            network_file_1.write(";".join([group1, group2, edge_state_Sankoff]) + "\n")
+            network_file_2.write(";".join([group1, group2]) + "\n")
+            if edge_state_Sankoff == "1":
+                network_file_3.write(";".join([group1, group2]) + "\n")
 
-        network_file.close()
+        network_file_1.close()
+        network_file_2.close()
+        network_file_3.close()
     outfile_paths_to_networks.close()
     return(path_groups_in_networks, path_nodename_filename)
 
