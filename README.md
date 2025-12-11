@@ -56,7 +56,7 @@ optional arguments:
 ```
 
 ### Needed inputs
-- A **phylogenetic tree** of species of the dataset.
+- A rooted **phylogenetic tree** of species of the dataset.
   - Name of the argument: `-tree`
   - Format of the tree file: newick
 - A file **mapping species names to network files**, so the program can find network files on your computer and link them to the correct species names.
