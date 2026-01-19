@@ -1,29 +1,58 @@
 # PhyloSystemX
 
-PhyloSystemX is a tool to infer ancestral interaction networks from extant interaction networks. It is named after the idea of "phylosystemics" as introduced in [Watson et al., 2020](https://doi.org/10.1016/j.tim.2019.10.011).
+```PhyloSystemX``` is a tool to infer ancestral interaction networks from extant interaction networks.
+
+It is named after the idea of "phylosystemics" as introduced in [Watson et al., 2020](https://doi.org/10.1016/j.tim.2019.10.011).
 
 If you want to learn more about PhyloSystemX performances, or if you want to use and cite this tool, please refer to [Bonnefous et al., 202X]() (yet unpublished).
 
 ## PhyloSystemX in short
-**Input:** a phylogenetic tree where each **species** (leaf of the tree) is associated to an **interaction network**.
+INPUT: a phylogenetic tree where each **species** (leaf of the tree) is associated to an **interaction network**.
 
-**Output:** an inferred ancestral **interaction network** for **every internal node** of the input phylogenetic tree.
+OUTPUT: an inferred ancestral **interaction network** for every **internal node** of the input phylogenetic tree.
 
-**How it works:** PhyloSystemX uses **(1) the interaction networks** of species and **(2) the topology of the phylogenetic tree** to infer when interactions appeared and disapeared during the evolution of networks, using **three different algorithms** (see below "What are the inference algorithms of PhyloSystemX?").
+HOW IT WORKS: PhyloSystemX uses **(1) the interaction networks** of species and **(2) the topology of the phylogenetic tree** to infer when interactions appeared and disapeared during the evolution of networks. **Three different algorithms** are proposed to do this inference (see below "What are the inference algorithms of PhyloSystemX?").
 
-To compare interactions (more generally: edges) between networks that have different genes (more generally: vertices), we need to map genes across species. To do so, PhyloSystemX uses orthogroups: if two different genes in two different species belong to the same orthogroup, they are described under the same name in their corresponding networks (i.e. the name of the orthogroup).
+To compare edges (for example: protein interactions) between networks that have different vertices (for example: genes), we need to map vertices across species. To do so, PhyloSystemX uses orthogroups: if two different vertices/genes in two different species belong to the same orthogroup, they are described under the same name in their corresponding networks (i.e. the name of the orthogroup).
 >[!NOTE]
 >PhyloSystemX uses interaction networks of **orthogroups** as inputs. This let users both the whole responsiblity of orthogroups they use and a complete freedom on how they define them. This also means users have to translate their interaction networks into orthogroups interaction networks before using PhyloSystemX.
 
 ## Installation
 
+**Install with pip**
+
+>[!NOTE]
+>If you use virtual environments (conda/micromamba), please create one:
+>```
+>conda create -n psx python=3.10
+>conda activate psx
+>```
+>(Otherwise, ignore this note.)
+
+**(Step 1)** Clone the repository in your computer:
+```
+git clone https://github.com/hugo-bonnefous/PhyloSystemX.git
+# will be cloned in your current directory
+```
+**(Step 2)** Then, install it as a Python package (this will manage dependencies in an automated manner):
+```
+cd PhyloSystemX/
+pip install -e . # do not forget the "."
+```
+PhyloSystemX should now work on your computer. Following commands will be available globally:
+```
+psx-infer # to infer ancestral networks
+psx-simulation # to simulate the evolution of networks
+psx-benchmark # to benchmark the performances of different inference methods
+```
+
 ## Usage
 ```
-PSX_AncestralNetworksInference_sep2023.py [-h] [-tree TREE] [-table_leafname_filename TABLE_LEAFNAME_FILENAME]
-                                                 [-output_directory OUTPUT_DIRECTORY] [-directed DIRECTED]
-                                                 [-inference_method INFERENCE_METHOD] [-cost_gain COST_GAIN] [-cost_loss COST_LOSS]
-                                                 [-alpha ALPHA] [-table_leafname_orthogroups TABLE_LEAFNAME_ORTHOGROUPS]
-                                                 [-rename_internal_treenodes RENAME_INTERNAL_TREENODES] [-verbose VERBOSE]
+psx-inference [-h] [-tree TREE] [-table_leafname_filename TABLE_LEAFNAME_FILENAME]
+              [-output_directory OUTPUT_DIRECTORY] [-directed DIRECTED]
+              [-inference_method INFERENCE_METHOD] [-cost_gain COST_GAIN] [-cost_loss COST_LOSS]
+              [-alpha ALPHA] [-table_leafname_orthogroups TABLE_LEAFNAME_ORTHOGROUPS]
+              [-rename_internal_treenodes RENAME_INTERNAL_TREENODES] [-verbose VERBOSE]
 
 This program is a tool inferring ancestral interaction networks, using input interaction networks and their phylogenetic tree.
 Please, read the documentation for more details.
