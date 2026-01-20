@@ -87,7 +87,7 @@ optional arguments:
   -verbose VERBOSE      Optional. Activate self-description of ongoing process? True (default) / False.
 ```
 
-### Needed inputs
+### Mandatory inputs
 - A rooted **phylogenetic tree** of species of the dataset.
   - Name of the argument: `-tree`
   - Format of the tree file: newick
@@ -127,7 +127,15 @@ In brief, PhyloSystemX works as follows:
 
 ### Sankoff Algorithm Modified for Networks (SAMN)
 - **Principle:** the underlying approach is the same than Sankoff parsimony algorithm. However, we take into account that an interaction/edge relies on the presence of its two vertices to exist. So if one of the vertices is missing in a leaf of the tree, the edge is indeed also missing, but it is impossible to state whether the edge existed previously to the loss of the vertex. Therefore, only networks where both vertices exist are considered to infer the ancestral states of a given interaction (others are masked because they do not provide reliable evolutionary information about the interaction). In other words: missing edge in case of missing related vertex is considered as a false negative signal and is ignored during the inference.
-- **Underlying evolutionary hypotheses:** interactions might be flexible objects, as previously. Moreover, we know with confidence what vertices exist in contemporary networks. We take advantage of this information to discard false-negative signal.
+- **Underlying evolutionary hypotheses:** interactions might be flexible objects, as previously. Moreover, we know with confidence what vertices exist in contemporary networks. We take advantage of this information to discard false-negative signal. (If you use SAMN, it is highly recommanded to provide the optional output ```-table_leafname_orthogroups``` listing all known orthogroups in the species of your input dataset. Otherwise, any vertex not involved in edges will be considered not to exist at all in the input network, since networks are provided as edge list. In such a case, a true negative would be interpreted as a false-negative, artificially increasing the signal).
+
+### Which algorithm should I use?
+Do you suppose your interactions are flexible objects at the evolutionary scale of interest?
+- No : use Dollo parsimony ('simple_Dollo')
+- Yes : do you have the list of orthogroups existing in your input networks?
+  - No: use Sankoff algorithm ('simple_Sankoff')
+  - Yes: use SAMN ('simple_SAMN')
+-I do not know (but I want to be stringent): use a combination of them ('simple_all') and filter results to obtain a consensus network
 
 ## What are the performances of PhyloSystemX? Is it reliable?
 If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished).
