@@ -39,7 +39,7 @@ git clone https://github.com/hugo-bonnefous/PhyloSystemX.git
 cd PhyloSystemX/
 pip install -e . # do not forget the "."
 ```
-PhyloSystemX should now work on your computer. Following commands will be available globally:
+Now, PhyloSystemX should be working on your computer. Following commands will be available globally:
 ```
 psx-infer # to infer ancestral networks
 psx-simulation # to simulate the evolution of networks
