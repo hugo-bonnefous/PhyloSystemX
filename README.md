@@ -148,12 +148,6 @@ Do you suppose your interactions are flexible objects at the evolutionary scale 
   - **Yes**: use SAMN ('simple_SAMN')
 - **I don't know (but I want to be stringent)**: use a combination of them ('simple_all') and filter results to obtain a consensus network. In this case, output networks are lists of edges with supplementary columns corresponding to predicted status of edges according to the three algorithms. The three possible status are: '0' (edge did not exist), '1' (edge did exist) and '0.5' (there is uncertainty, both scenarios are possible). Dollo parsimony only returns status '0' and '1', whereas Sankoff-based algorithms can return any of the three. An edge is written in an output file only if at least one inference predicted the edge status not to be '0'.
 
-## What are the performances of PhyloSystemX? Is it reliable?
-If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished or under review).
-
-## License
-GNU GPL v3
-
 ## Other questions
 Can I use PhyloSystemX on directed networks?
 - Yes, just use the option ```-directed``` with the argument 'True'.
@@ -165,3 +159,59 @@ Why does PhyloSystemX only takes 'orthogroup' networks as inputs, and this step 
 - Depending on the project, what we call here 'orthogroups' can be defined in a variety of ways, and automating the process might be full of arbitrary choices. For example, if a given gene in species A has two different homologs in species B due to a duplication, how to manage them? Should we collapse both genes in B under one name/vertex ? Should we ignore one of them? Should we duplicate the gene/vertex in A to belong to two different groups, to match B duplication? Every choice comes with advantages and drawbacks, altering the structure of at least one initial network. Moreover, orthology annotation is rarely perfect and unambiguous, so it is very difficult to predict what type of inconsistencies the tool would have to face. Not dealing with this tidious part of the job makes PhyloSystemX hopefully more robust and stable.
 
 You want to use PhyloSystemX but feel like some information is missing? Please, contact me!
+
+## Project architecture
+
+PhyloSystemX/
+├── pyproject.toml              # Project metadata, dependencies, CLI entry points
+├── requirements.txt            # Optional: pip dependencies for conda/HPC users
+├── README.md                   # Project documentation
+├── LICENSE                     # Project license
+│
+├── src/
+│   └── psx/                    # Main Python package
+│       ├── __init__.py
+│       │
+│       ├── cli/                # Command-line interfaces (CLI)
+│       │   ├── __init__.py
+│       │   ├── PSX_AncestralNetworksInference.py       # psx-inference CLI script
+│       │   ├── PSX_NetworkEvolutionSimulator.py        # psx-simulation CLI script
+│       │   └── PSX_BenchmarkInferencePerformance.py    # psx-benchmark CLI script
+│       │
+│       └── modules/            # Computational logic, functions called by CLI scripts
+│           ├── __init__.py
+│           │
+│           ├── inference/      # Functions used to infer ancestral networks
+│           │   ├── __init__.py
+│           │   ├── core_inference.py                  # core function called by CLI (psx-inference)
+|           |   |
+│           │   ├── inputs_manager.py                  #
+│           │   ├── infer_ancestral_orthogroups.py     #
+│           │   ├── Dollo_parsimony_for_edges.py       # submodules called by core_inference.py
+│           │   ├── SAMN_and_Sankoff_for_edges.py      #
+│           │   └── outputs_manager.py                 #
+│           │
+│           ├── simulation/     # Functions used to simulate networks evolution
+│           │   ├── __init__.py
+│           │   ├── core_simulation.py                 # core function called by CLI (psx-simulation)
+|           |   |
+│           │   ├── tree_manager.py                    # submodules called by core_simulation.py
+│           │   └── network_evolution.py               #
+│           │
+│           └── benchmark/      # Functions used to benchmark inference algorithms
+│               ├── __init__.py
+│               ├── core_benchmark.py                  # core function called by CLI (psx-benchmark)
+|               |
+│               └── analysis_tools.py                  # submodule called by core_benchmark.py; calling core_inference.py and core_simulation.py
+│
+└── Toy_input_data/              # Minimal example datasets
+    ├── toytree.nwk                    # phylogenetic tree
+    ├── path_to_input_networks.csv     # file containing paths to network files
+    |
+    ├── N1.csv                         #
+    ├── N2.csv                         #
+    ├── N3.csv                         # network files
+    ├── N4.csv                         #
+    ├── N5.csv                         #
+    |
+    └── network_to_OGs.csv             # file listing orthogroups in species
