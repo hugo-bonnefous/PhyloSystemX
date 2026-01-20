@@ -161,7 +161,7 @@ Why does PhyloSystemX only takes 'orthogroup' networks as inputs, and this step 
 You want to use PhyloSystemX but feel like some information is missing? Please, contact me!
 
 ## Project architecture
-
+```
 PhyloSystemX/
 ├── pyproject.toml              # Project metadata, dependencies, CLI entry points
 ├── requirements.txt            # Optional: pip dependencies for conda/HPC users
@@ -204,7 +204,7 @@ PhyloSystemX/
 |               |
 │               └── analysis_tools.py                  # submodule called by core_benchmark.py; calling core_inference.py and core_simulation.py
 │
-└── Toy_input_data/              # Minimal example datasets
+└── Toy_input_data/             # Example input dataset
     ├── toytree.nwk                    # phylogenetic tree
     ├── path_to_input_networks.csv     # file containing paths to network files
     |
@@ -215,3 +215,4 @@ PhyloSystemX/
     ├── N5.csv                         #
     |
     └── network_to_OGs.csv             # file listing orthogroups in species
+```
