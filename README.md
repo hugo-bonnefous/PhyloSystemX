@@ -4,7 +4,7 @@
 
 It is named after the idea of "phylosystemics" as introduced in [Watson et al., 2020](https://doi.org/10.1016/j.tim.2019.10.011).
 
-If you want to learn more about PhyloSystemX performances, or if you want to use and cite this tool, please refer to [Bonnefous et al., 202X]() (yet unpublished).
+If you want to learn more about PhyloSystemX performances, or if you want to use and cite this tool, please refer to [Bonnefous et al., 202X]() (yet unpublished or under review).
 
 ## PhyloSystemX in short
 INPUT: a phylogenetic tree where each **species** (leaf of the tree) is associated to an **interaction network**.
@@ -13,9 +13,16 @@ OUTPUT: an inferred ancestral **interaction network** for every **internal node*
 
 HOW IT WORKS: PhyloSystemX uses **(1) the interaction networks** of species and **(2) the topology of the phylogenetic tree** to infer when interactions appeared and disapeared during the evolution of networks. **Three different algorithms** are proposed to do this inference (see below "What are the inference algorithms of PhyloSystemX?").
 
-To compare edges (for example: protein interactions) between networks that have different vertices (for example: genes), we need to map vertices across species. To do so, PhyloSystemX uses orthogroups: if two different vertices/genes in two different species belong to the same orthogroup, they are described under the same name in their corresponding networks (i.e. the name of the orthogroup).
+To compare edges (for example: protein interactions) between networks that have different vertices (for example: genes/proteins), we need to map vertices across species. To do so, PhyloSystemX uses orthogroups: if two different vertices/genes in two different species belong to the same orthogroup, they are described under the same name in their corresponding networks (i.e. the name of the orthogroup).
 >[!NOTE]
->PhyloSystemX uses interaction networks of **orthogroups** as inputs. This let users both the whole responsiblity of orthogroups they use and a complete freedom on how they define them. This also means users have to translate their interaction networks into orthogroups interaction networks before using PhyloSystemX.
+>PhyloSystemX uses interaction networks of **orthogroups** as inputs. This let users both the whole responsiblity of orthogroups they use and a complete freedom on how to define them. This also means users have to translate their interaction networks into orthogroups interaction networks before using PhyloSystemX.
+
+Virtually, it is possible to use PhyloSystemX on any type of data that
+- is represented as networks,
+- in entities that are related by vertical descent with modification (with known tree topology),
+- with a possible mapping of 'similar' vertices accross entities of the dataset ('orthogroups').
+
+Most conventional applications are molecular interaction networks (protein-protein interactions, gene regulation, gene coexpression... either between species or between cell types of a given lineage), but it is not a formal restriction and conceptual exploration is possible.
 
 ## Installation
 
@@ -131,17 +138,26 @@ In brief, PhyloSystemX works as follows:
 
 ### Which algorithm should I use?
 Do you suppose your interactions are flexible objects at the evolutionary scale of interest?
-- No : use Dollo parsimony ('simple_Dollo')
-- Yes : do you have the list of orthogroups existing in your input networks?
-  - No: use Sankoff algorithm ('simple_Sankoff')
-  - Yes: use SAMN ('simple_SAMN')
--I do not know (but I want to be stringent): use a combination of them ('simple_all') and filter results to obtain a consensus network
+- **No** : use Dollo parsimony ('simple_Dollo')
+- **Yes** : do you have the list of orthogroups existing in your input networks?
+  - **No**: use Sankoff algorithm ('simple_Sankoff')
+  - **Yes**: use SAMN ('simple_SAMN')
+- **I don't know (but I want to be stringent)**: use a combination of them ('simple_all') and filter results to obtain a consensus network. In this case, output networks are lists of edges with supplementary columns corresponding to predicted status of edges according to the three algorithms. The three possible status are: '0' (edge did not exist), '1' (edge did exist) and '0.5' (there is uncertainty, both scenarios are possible). Dollo parsimony only returns status '0' and '1', whereas Sankoff-based algorithms can return any of the three. An edge is written in an output file only if at least one inference predicted the edge status not to be '0'.
 
 ## What are the performances of PhyloSystemX? Is it reliable?
-If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished).
+If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished or under review).
 
 ## License
 
 
 ## Other questions
+Can I use PhyloSystemX on directed networks?
+- Yes, just use the option ```-directed``` with the argument 'True'.
+
+Can I use PhyloSystemX on weighted networks/edges?
+- No, currently there is no option to integrate weights in the inference. If your weights are somehow related to confidence you have in the edges, you can first filter your networks (set a threshold) and then try to infer ancestral networks. But the output will not give any weight to inferred ancestral edges (*please, note that output status of edges are not weights, they are qualitative indications*).
+
+Why does PhyloSystemX only takes 'orthogroup' networks as inputs, and this step is not automated?
+- Depending on the project, what we call here 'orthogroups' can be defined in a variety of ways, and automating the process might be full of arbitrary choices. For example, if a given gene in species A has two different homologs in species B due to a duplication, how to manage them? Should we collapse both genes in B under one name/vertex ? Should we ignore one of them? Should we duplicate the gene/vertex in A to belong to two different groups, to match B duplication? Every choice comes with advantages and disadvantages, altering the structure of at least one initial network. Moreover, orthology annotation is rarely perfect and unambiguous, so it is very difficult to predict what type of inconsistencies the tool will have to face. Not dealing this tidious part of the job makes PhyloSystemX hopefully more robust and stable.
+
 You want to use PhyloSystemX but feel like some information is missing? Please, contact me!
