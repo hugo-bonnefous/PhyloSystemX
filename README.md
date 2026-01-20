@@ -29,24 +29,30 @@ To compare edges (for example: protein interactions) between networks that have 
 >```
 >(Otherwise, ignore this note.)
 
-**(Step 1)** Clone the repository in your computer:
+**[Step 1]** Clone the repository in your computer:
 ```
 git clone https://github.com/hugo-bonnefous/PhyloSystemX.git
 # will be cloned in your current directory
 ```
-**(Step 2)** Then, install it as a Python package (this will manage dependencies in an automated manner):
+**[Step 2]** Then, install it as a Python package (this will manage dependencies in an automated manner):
 ```
 cd PhyloSystemX/
 pip install -e . # do not forget the "."
 ```
 Now, PhyloSystemX should be working on your computer. Following commands will be available globally:
 ```
-psx-infer # to infer ancestral networks
+psx-inference # to infer ancestral networks
 psx-simulation # to simulate the evolution of networks
 psx-benchmark # to benchmark the performances of different inference methods
 ```
 
 ## Usage
+
+>[!NOTE]
+>The main use of PhyloSystemX is ```psx-inference```, which infers ancestral networks from real data.
+>
+>Other commands, ```psx-simulation``` (simulate the evolution of networks along a tree) and ```psx-benchmark``` (compare inferences to simulations), have been used to benchmark the quality of inference algorithms in the related publication. They are provided here in case any user wants to develop their own algorithms and benchmark them the same way we did. If you do not want to develop and benchmark new algorithms, ```psx-inference``` is probably the only command line you will use from PhyloSystemX.
+
 ```
 psx-inference [-h] [-tree TREE] [-table_leafname_filename TABLE_LEAFNAME_FILENAME]
               [-output_directory OUTPUT_DIRECTORY] [-directed DIRECTED]
@@ -66,16 +72,13 @@ optional arguments:
   -output_directory OUTPUT_DIRECTORY
                         Path to an output directory (empty) to store result files. The directory will be used if it already exists,
                         created elseway.
+
   -directed DIRECTED    Optional. Are edges directed or not? True (directed) / False (not directed, default).
   -inference_method INFERENCE_METHOD
-                        Optional. Describe the inference method you want to apply between 'simple_Sankoff', 'simple_Dollo',
-                        'simple_neighborhood', 'simple_all' and 'hierarchic_neighborhood'. Please, refer to documentation for
-                        further details.
-  -cost_gain COST_GAIN  Optional. Cost of gaining an interaction for Sankoff's computation (default to 1).
-  -cost_loss COST_LOSS  Optional. Cost of losing an interaction for Sankoff's computation (default to 1).
-  -alpha ALPHA          Optional. Alpha is the threshold to consider a node has a significant neighborhood conservation. H0 ('It is
-                        easy to obtain such neighborhood conservation by random for this node') is rejected if p-value < alpha.
-                        Default: alpha=0.01.
+                        Optional. Describe the inference method you want to apply between 'simple_SAMN', 'simple_Sankoff',
+                        'simple_Dollo' and 'simple_all'. Please, refer to documentation for further details.
+  -cost_gain COST_GAIN  Optional. Cost of gaining an interaction for SAMN/Sankoff computation (default to 1).
+  -cost_loss COST_LOSS  Optional. Cost of losing an interaction for SAMN/Sankoff computation (default to 1).
   -table_leafname_orthogroups TABLE_LEAFNAME_ORTHOGROUPS
                         Optional. Path to a file listing orthogroups known to exist in leaves of the tree. One leaf per line, in
                         the following format: leaf_name;group1,group2,group3...
@@ -109,22 +112,22 @@ PhyloSystemX provides 3 different algorithms. The user can choose one, or combin
 In brief, PhyloSystemX works as follows:
 1. For every internal node of the tree, **infer existing orthogroups** based on input data (input networks + optional list of orthogroups in leaves, if provided). This computation uses Dollo's parsimony algorithm.
 2. For every internal node of the tree, **infer existing interactions** between orthogroups, using one of the three algorithms.
-   - Interactions As Orthologs algorithm
-   - Sankoff's parsimony algorithm
-   - Neighborhood Conservation algorithm
+   - Dollo parsimony
+   - Sankoff algorithm
+   - Sankoff Algorithm Modified for Networks (SAMN)
 3. Write output files
 
-### Interactions As Orthologs algorithm
+### Dollo parsimony
 - **Principle:** a given interaction is supposed to have appeared only once, so it dates back to the last common ancestor of all species still having it. Then, it has been either conserved or lost (and we minimize the number of losses).
-- **Underlying evolutionary hypotheses:** interactions are rigid during evolutionary times and do not rewire a lot.
+- **Underlying evolutionary hypotheses:** convergent evolution of a given interaction in independent branches of the tree is not possible. A given interaction can only appear once.
 
-### Sankoff's parsimony algorithm
-- **Principle:** a given interaction can appear and disappear multiple times along a lineage. The distribution of the interaction among leaves informs where it has been lost or gained. Gaining or losing an interaction has a parsimony cost, and the Sankoff's algorithm is used to compute the least-cost state for each edge ("existing" vs "not existing"), for each internal node.
-- **Underlying evolutionary hypotheses:** interactions can rewire during evolution. They might be flexible objects, but only their distribution among leaves will tell us how much they have been flexible during evolution.
+### Sankoff parsimony algorithm
+- **Principle:** a given interaction can appear and disappear multiple times along a lineage. The distribution of the interaction among leaves informs where it has been lost or gained in internal nodes of the tree. Gaining or losing an interaction has a parsimony cost, and the Sankoff algorithm is used to compute the least-cost state for each interaction ("existing" vs "not existing"), for each internal node.
+- **Underlying evolutionary hypotheses:** interactions can rewire multiple times during evolution. They might be flexible objects, and their distribution among leaves will tell us how much they have been flexible during evolution.
 
-### Neighborhood Conservation algorithm
-- **Principle:** a single interaction can appear independently multiple times. But for a given vertex, it is highly improbable that all its interactions appear altogether independently in different branches of the tree. If the neighborhood of a node is conserved, the set of its interactions probably is an evolutionary signal. If the neighborhood of a node is not conserved, the set of its interactions is probably obtained by random rewiring. We use this conservation of neighborhood to give a score to edges.
-- **Underlying evolutionary hypotheses:** interactions rewire randomly during evolution, making difficult to infer their ancestral states if we study them one-by-one. However, a topological signature of biological information is detectable around a node.
+### Sankoff Algorithm Modified for Networks (SAMN)
+- **Principle:** the underlying approach is the same than Sankoff parsimony algorithm. However, we take into account that an interaction/edge relies on the presence of its two vertices to exist. So if one of the vertices is missing in a leaf of the tree, the edge is indeed also missing, but it is impossible to state whether the edge existed previously to the loss of the vertex. Therefore, only networks where both vertices exist are considered to infer the ancestral states of a given interaction (others are masked because they do not provide reliable evolutionary information about the interaction). In other words: missing edge in case of missing related vertex is considered as a false negative signal and is ignored during the inference.
+- **Underlying evolutionary hypotheses:** interactions might be flexible objects, as previously. Moreover, we know with confidence what vertices exist in contemporary networks. We take advantage of this information to discard false-negative signal.
 
 ## What are the performances of PhyloSystemX? Is it reliable?
 If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished).
