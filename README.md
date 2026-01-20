@@ -71,6 +71,7 @@ This program is a tool inferring ancestral interaction networks, using input int
 Please, read the documentation for more details.
 
 optional arguments:
+
   -h, --help            show this help message and exit
   -tree TREE            File path to a rooted phylogenetic tree in newick format.
   -table_leafname_filename TABLE_LEAFNAME_FILENAME
@@ -94,30 +95,33 @@ optional arguments:
   -verbose VERBOSE      Optional. Activate self-description of ongoing process? True (default) / False.
 ```
 
-### Mandatory inputs
-- A rooted **phylogenetic tree** of species of the dataset.
-  - Name of the argument: `-tree`
-  - Format of the tree file: newick
-- A file **mapping species names to network files**, so the program can find network files on your computer and link them to the correct species names.
-  - Name of the argument: `-table_leafname_filename`
-  - Format of the file: one line per species (`species_name;path_to_network_file\n`), where species_name is the name of a leaf (as written in the phylogenetic tree) and path_to_network_file is the path to the file containing the corresponding interaction network.
-  - Format of each interaction network: the file is an edge list with one line per edge/interaction (`orthogroup_1;orthogroup_2\n`).
-- An **output directory** (to be created if it does not exist)
-  - Name of the argument: `-output_directory`
+### Inputs
+- A rooted phylogenetic `-tree` of species of the dataset.
+  - Format: newick
+- A file `-table_leafname_filename`, linking species names to network files.
+  - Format: one line per network/species (`species_name;path_to_network_file\n`), where `species_name` is the name of a leaf (as written in the phylogenetic tree) and `path_to_network_file` is the path to the file containing the corresponding interaction network.
+  - Format of each interaction network: the file is an edge list with one line per edge/interaction (`orthogroup_1;orthogroup_2\n`), and no header.
+- An `-output_directory` (to be created if it does not exist).
+ 
+- An optional file `-table_leafname_orthogroups`, so the program knows what vertices exist in input networks (meaningful if some vertices are known to exist in a species/network, but do not belong to an edge and therefore are missing in the network file).
+  - Format: one line per network/species (`species_name;group1,group2,group3\n`), where `species_name` is the name of a leaf (as written in the phylogenetic tree) and `group1,group2,group3` is a comma-separated list of orthogroups known to exist in the species (as written in network files across the dataset).
+  - Precision: if you do not provide this file, PhyloSystemX will by default list all orthogroups present in edges. Therefore, build this file only if you have another source of information that is complementary to what is in the network files.
+
+Please, have a look to the folder `Toy_input_data/` to check what your input data should look like. Note that semicolumns are widely used in input data.
 
 ### Outputs
 - An **output directory** with:
   - A file **"tree_with_internal_nodes.nwk"**. This file contains a copy of the input newick tree, where internal nodes have been renamed (if the optional input "-rename_internal_treenodes" is true, the default option). This is done to make sure every internal node of the tree has an ID.
   - A file **orthogroups_in_ancestral_networks.csv**. This file contains the list of all orthogroups inferred from input data, for every internal node of the tree (one treenode per line: `treenode;orthogroup_1,orthogroup2,...\n`).
   - A directory **Inferred_ancestral_networks/** with:
-    - Files **inferred_network_[treenode].csv** (one file per internal node of the tree), containing inferred ancestral interaction networks (one interaction per line: `orthogroup_1;orthogroup_2\n`).
+    - Files **inferred_network_[treenode].csv** (one file per internal node of the tree), containing inferred ancestral interaction networks (one interaction per line: `orthogroup_1;orthogroup_2\n` or `orthogroup_1;orthogroup_2;edge_status\n`).
   - A file **table_node_to_inferred_network.csv**. This file makes an explicit link between internal node IDs and network files (one line per treenode: `treenode;path_to_network_file\n`).
 
 ## What are the inference algorithms of PhyloSystemX?
 PhyloSystemX provides 3 different algorithms. The user can choose one, or combine them to build consensus networks.
 
 In brief, PhyloSystemX works as follows:
-1. For every internal node of the tree, **infer existing orthogroups** based on input data (input networks + optional list of orthogroups in leaves, if provided). This computation uses Dollo's parsimony algorithm.
+1. For every internal node of the tree, **infer existing orthogroups** based on input data (input networks + optional list of orthogroups in leaves, if provided). This computation uses Dollo parsimony algorithm.
 2. For every internal node of the tree, **infer existing interactions** between orthogroups, using one of the three algorithms.
    - Dollo parsimony
    - Sankoff algorithm
@@ -148,7 +152,7 @@ Do you suppose your interactions are flexible objects at the evolutionary scale 
 If you want to learn more about PhyloSystemX performances, please check the benchmark of the method on [Bonnefous et al., 202X]() (yet unpublished or under review).
 
 ## License
-
+GNU GPL v3
 
 ## Other questions
 Can I use PhyloSystemX on directed networks?
@@ -158,6 +162,6 @@ Can I use PhyloSystemX on weighted networks/edges?
 - No, currently there is no option to integrate weights in the inference. If your weights are somehow related to confidence you have in the edges, you can first filter your networks (set a threshold) and then try to infer ancestral networks. But the output will not give any weight to inferred ancestral edges (*please, note that output status of edges are not weights, they are qualitative indications*).
 
 Why does PhyloSystemX only takes 'orthogroup' networks as inputs, and this step is not automated?
-- Depending on the project, what we call here 'orthogroups' can be defined in a variety of ways, and automating the process might be full of arbitrary choices. For example, if a given gene in species A has two different homologs in species B due to a duplication, how to manage them? Should we collapse both genes in B under one name/vertex ? Should we ignore one of them? Should we duplicate the gene/vertex in A to belong to two different groups, to match B duplication? Every choice comes with advantages and disadvantages, altering the structure of at least one initial network. Moreover, orthology annotation is rarely perfect and unambiguous, so it is very difficult to predict what type of inconsistencies the tool will have to face. Not dealing this tidious part of the job makes PhyloSystemX hopefully more robust and stable.
+- Depending on the project, what we call here 'orthogroups' can be defined in a variety of ways, and automating the process might be full of arbitrary choices. For example, if a given gene in species A has two different homologs in species B due to a duplication, how to manage them? Should we collapse both genes in B under one name/vertex ? Should we ignore one of them? Should we duplicate the gene/vertex in A to belong to two different groups, to match B duplication? Every choice comes with advantages and drawbacks, altering the structure of at least one initial network. Moreover, orthology annotation is rarely perfect and unambiguous, so it is very difficult to predict what type of inconsistencies the tool would have to face. Not dealing with this tidious part of the job makes PhyloSystemX hopefully more robust and stable.
 
 You want to use PhyloSystemX but feel like some information is missing? Please, contact me!
