@@ -105,9 +105,9 @@ optional arguments:
  
 - An optional file `-table_leafname_orthogroups`, so the program knows what vertices exist in input networks (meaningful if some vertices are known to exist in a species/network, but do not belong to an edge and therefore are missing in the network file).
   - Format: one line per network/species (`species_name;group1,group2,group3\n`), where `species_name` is the name of a leaf (as written in the phylogenetic tree) and `group1,group2,group3` is a comma-separated list of orthogroups known to exist in the species (as written in network files across the dataset).
-  - Precision: if you do not provide this file, PhyloSystemX will by default list all orthogroups present in edges. Therefore, build this file only if you have another source of information that is complementary to what is in the network files.
+  - Precision: if you do not provide this file, PhyloSystemX will by default list all orthogroups present in edges. Therefore, build this file only if you have another source of information that is complementary to what is already in the network files.
 
-Please, have a look to the folder `Toy_input_data/` to check what your input data should look like. Note that semicolumns are widely used in input data.
+Please, have a look to the folder `Toy_input_data/` to check what your input data should look like. Note that semicolumns are widely used as separators in input data.
 
 ### Outputs
 - An **output directory** with:
