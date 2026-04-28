@@ -71,7 +71,7 @@ def compute_networks_similarity(treenode_label, path_simulated_network, path_inf
     if len(set_simulated_edges)>0:
         recall_edges = len(true_positive_edges) / len(set_simulated_edges)
     else:
-        recal_edges = 0
+        recall_edges = 0
 
     if len(set_inferred_edges) > 0:
         precision_edges = len(true_positive_edges) / len(set_inferred_edges)
