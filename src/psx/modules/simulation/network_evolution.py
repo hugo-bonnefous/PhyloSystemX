@@ -4,6 +4,7 @@ import numpy as np # To manage Ornstein-Uhlenbeck process.
 import random as rd # To choose nodes randomly inside a network during its evolution.
 from math import floor # Useful numeric function.
 from math import sqrt # Useful numeric function.
+from pathlib import Path
 
 
 
@@ -49,13 +50,15 @@ def initial_network_generator(network_model, network_parameters):
     mapping_relabel_nodes = {}
     for node in initial_network.nodes:
         mapping_relabel_nodes[node] = str(int(node)+1) # To have "string" node names starting at 1.
-    nx.relabel_nodes(initial_network, mapping_relabel_nodes, copy=False) # Relabel nodes according to mapping_relabel_nodes, directly in initial_network.
+    # Relabel nodes according to mapping_relabel_nodes, directly in initial_network.
+    nx.relabel_nodes(initial_network, mapping_relabel_nodes, copy=False)
 
     return initial_network
 
 
 
-def initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_range, theta_nodes, theta_density, network, n_steps, verbose):
+def initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_range,
+                               theta_nodes, theta_density, network, n_steps, verbose):
     '''
     This function iteratively transform a random network, following a 
     given process of evolution.
@@ -70,7 +73,9 @@ def initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_rang
     sigma_n = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
     sigma_d = mu_density*mu_relative_range*sqrt(theta_density/2)
     for i in range(1, n_steps+1):
-        network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_nodes, mu_nodes, sigma_n, theta_density, mu_density, sigma_d)
+        network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n,
+                                                                  theta_nodes, mu_nodes, sigma_n,
+                                                                  theta_density, mu_density, sigma_d)
         if verbose:
             print("   Initial network maturation step: ", i, "/", n_steps, end="\r")
 
@@ -120,7 +125,7 @@ def try_to_build_edge(evol_type, N_modified, N, list_nodes):
             n+=1
 
     # Iff not valid edge, build randomly one. This does not occur within the range of published simulation parameters for the "clustered" option. 
-    # In parallel, it is the basic process for "random" option.
+    # In parallel, it is the basic process for "uniform" option.
     while not valid_edge:
         pair_nodes = rd.sample(list_nodes, k=2)
         node1, node2 = pair_nodes[0], pair_nodes[1]
@@ -132,7 +137,8 @@ def try_to_build_edge(evol_type, N_modified, N, list_nodes):
 
 
 
-def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_nodes, mu_nodes, sigma_nodes, theta_density, mu_density, sigma_density):
+def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_nodes, mu_nodes, sigma_nodes,
+                                                 theta_density, mu_density, sigma_density):
     '''
     This function monitors a unitary step of network evolution (gain/loss of 
     nodes, gain/loss of edges), where the new number of nodes and edges is 
@@ -190,7 +196,11 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_no
 
 
 
-def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_nodes, sigma_nodes, theta_density, mu_density, sigma_density, p_missed_homology, p_edge_noise, edge_noise_type, verbose, mapping_EF_to_result_files, EF, evol_type):
+def evolution_network_along_a_tree(subdir, initial_network,
+                                   theta_nodes, mu_nodes, sigma_nodes,
+                                   theta_density, mu_density, sigma_density,
+                                   p_missed_homology, p_edge_noise, edge_noise_type,
+                                   verbose, mapping_EF_to_result_files, EF, evol_type):
     '''
     This functions take a network and a tree as inputs, 
     and makes the network evolve along the tree.
@@ -201,26 +211,25 @@ def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_node
     '''
 
     mapping_treenode_to_network = dict()
-    mapping_nodeID_to_annotation_depth = dict()
     n = 0
 
     # Loading tree
-    treepath = subdir + "simulated_tree.nwk"
+    treepath = subdir / "simulated_tree.nwk"
     tree = ddp.Tree.get(path=treepath, schema="newick", rooting="default-rooted")
     for node in tree.leaf_node_iter():
         node_label =  str(node.taxon)
-        node_label = node_label.translate({ord(i): None for i in "'"}) # Get rid of supplementary "'" added by "str(node.taxon)".
+        node_label = node_label.translate({ord(i): None for i in "'"})# Get rid of supplementary "'" added by "str(node.taxon)".
         node.label = node_label
 
     # Path names declaration for network files.
-    path_table_nodename_filename_internal_nodes = str(subdir) + "table_nodename_filename_internal_nodes.csv"
-    path_table_orthogroups_in_networks_internal_nodes = str(subdir) + "table_orthogroups_in_networks_internal_nodes.csv"
+    path_table_nodename_filename_internal_nodes = subdir / "table_nodename_filename_internal_nodes.csv"
+    path_table_orthogroups_in_networks_internal_nodes = subdir / "table_orthogroups_in_networks_internal_nodes.csv"
 
-    path_table_nodename_filename_leaves = str(subdir) + "table_nodename_filename_leaves.csv"
-    path_table_orthogroups_in_networks_leaves = str(subdir) + "table_orthogroups_in_networks_leaves.csv"
+    path_table_nodename_filename_leaves = subdir / "table_nodename_filename_leaves.csv"
+    path_table_orthogroups_in_networks_leaves = subdir / "table_orthogroups_in_networks_leaves.csv"
 
-    path_table_nodename_filename_leaves_filtered = str(subdir) + "table_nodename_filename_leaves_filtered.csv"
-    path_table_orthogroups_in_networks_leaves_filtered = str(subdir) + "table_orthogroups_in_networks_leaves_filtered.csv"
+    path_table_nodename_filename_leaves_filtered = subdir / "table_nodename_filename_leaves_filtered.csv"
+    path_table_orthogroups_in_networks_leaves_filtered = subdir / "table_orthogroups_in_networks_leaves_filtered.csv"
 
     mapping_EF_to_result_files[EF]["simul_tree"] = treepath
     mapping_EF_to_result_files[EF]["internal_networks"] = path_table_nodename_filename_internal_nodes
@@ -232,9 +241,12 @@ def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_node
 
     # Creation of network files.
     table_nodename_filename_internal_nodes = open(path_table_nodename_filename_internal_nodes, "w")
-    table_orthogroups_in_networks_internal_nodes = open(path_table_orthogroups_in_networks_internal_nodes, "w") # Useful file for the benchmark, to quantify robustness to wrong orthology assignment.
-    table_nodename_filename_leaves = open(path_table_nodename_filename_leaves, "w") # Needed as an input file for PSX_ANI
-    table_orthogroups_in_networks_leaves = open(path_table_orthogroups_in_networks_leaves, "w") # Useful file for the benchmark, to quantify robustness to wrong orthology assignment.
+    table_orthogroups_in_networks_internal_nodes = open(path_table_orthogroups_in_networks_internal_nodes, "w")
+        # Useful file for the benchmark, to quantify robustness to wrong orthology assignment.
+    table_nodename_filename_leaves = open(path_table_nodename_filename_leaves, "w")
+        # Needed as an input file for PSX_ANI
+    table_orthogroups_in_networks_leaves = open(path_table_orthogroups_in_networks_leaves, "w")
+        # Useful file for the benchmark, to quantify robustness to wrong orthology assignment.
     table_nodename_filename_leaves_filtered = open(path_table_nodename_filename_leaves_filtered, "w")
     table_orthogroups_in_networks_leaves_filtered = open(path_table_orthogroups_in_networks_leaves_filtered, "w")
 
@@ -257,24 +269,32 @@ def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_node
                         print("         Iteration of evolution process n° ", i, "/", n_evolutionary_events, end="\r")
                     else:
                         print("         Iteration of evolution process n° ", i, "/", n_evolutionary_events)
-                associated_network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, associated_network, n, theta_nodes, mu_nodes, sigma_nodes, theta_density, mu_density, sigma_density)
+                associated_network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, associated_network, n,
+                                                                                     theta_nodes, mu_nodes, sigma_nodes,
+                                                                                     theta_density, mu_density, sigma_density)
                 
         # Keeping the network in memory, linked to its treenode.
         mapping_treenode_to_network[treenode] = associated_network
 
         # Writing network file as an edge list.
-        path_to_network = str(subdir) + "Raw_networks/" + "simulated_PPIN_" + str(treenode.label) + "_from_PSX_NES.csv"
-        nx.write_edgelist(associated_network, path_to_network, delimiter=";", data=False)
+        path_to_network = subdir / "Raw_networks" / f"simulated_PPIN_{str(treenode.label)}_from_PSX_NES.csv"
+        str_path_to_network = str(path_to_network)
+        nx.write_edgelist(associated_network, str_path_to_network, delimiter=";", data=False)
 
         # Completing files.
         if treenode.is_leaf():
 
             # Orthogroups in leaves
             table_nodename_filename_leaves.write( str(treenode.label) + ";" + str(path_to_network) + "\n" )
-            table_orthogroups_in_networks_leaves.write( str(treenode.label) + ";" + ",".join( [str(x) for x in list(associated_network.nodes)] ) + "\n" )
+            table_orthogroups_in_networks_leaves.write( str(treenode.label) 
+                                                       + ";" 
+                                                       + ",".join( [str(x) for x in list(associated_network.nodes)] ) 
+                                                       + "\n" )
 
             # All operations for leaf-associated filtered networks.
-            path_to_filtered_network = str(subdir) + "Filtered_networks/" + "simulated_PPIN_" + str(treenode.label) + "_from_PSX_NES_filtered.csv"
+            path_to_filtered_network = (subdir / "Filtered_networks" / 
+                                        f"simulated_PPIN_{str(treenode.label)}_from_PSX_NES_filtered.csv")
+            str_path_to_filtered_network = str(path_to_filtered_network)
             filtered_network = associated_network.copy()
             if p_edge_noise > 0:
 
@@ -282,7 +302,8 @@ def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_node
                 n_edges_to_change = floor(p_edge_noise*n_edges)
 
                 if edge_noise_type == "edge_loss":
-                    filtered_network.remove_edges_from(rd.sample(list(filtered_network.edges), n_edges_to_change)) # Define a list of edges to lose in the filtering
+                    # Define a list of edges to lose in the filtering
+                    filtered_network.remove_edges_from(rd.sample(list(filtered_network.edges), n_edges_to_change))
                 elif edge_noise_type == "edge_gain":
                     list_non_edges = [ e for e in nx.non_edges(filtered_network) ]
                     filtered_network.add_edges_from(rd.sample(list_non_edges, n_edges_to_change))
@@ -291,7 +312,8 @@ def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_node
 
             if p_missed_homology > 0:
                 n_nodes = len(filtered_network.nodes)
-                n_nodes_to_rename = floor(p_missed_homology*n_nodes) # We obtain nodes to rename (modelling our sparse knowledge of homology relationships: we miss some of them)
+                # We obtain nodes to rename (modelling our sparse knowledge of homology relationships: we miss some)
+                n_nodes_to_rename = floor(p_missed_homology*n_nodes)
                 list_nodes_to_rename = rd.sample(list(filtered_network.nodes), n_nodes_to_rename)
                 new_labels = dict()
                 for node in list_nodes_to_rename:
@@ -299,13 +321,20 @@ def evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_node
                     new_labels[node] = n
                 filtered_network = nx.relabel_nodes(filtered_network, new_labels, copy=False)
 
-            nx.write_edgelist(filtered_network, path_to_filtered_network, delimiter=";", data=False)
-            table_nodename_filename_leaves_filtered.write( str(treenode.label) + ";" + str(path_to_filtered_network) + "\n" )
-            table_orthogroups_in_networks_leaves_filtered.write( str(treenode.label) + ";" + ",".join( [str(x) for x in list(filtered_network.nodes)] ) + "\n" ) #
+            nx.write_edgelist(filtered_network, str_path_to_filtered_network, delimiter=";", data=False)
+            table_nodename_filename_leaves_filtered.write( str(treenode.label) + ";" 
+                                                          + str(path_to_filtered_network) + "\n" )
+            table_orthogroups_in_networks_leaves_filtered.write( str(treenode.label) + ";" 
+                                                                + ",".join( [str(x) 
+                                                                             for x in list(filtered_network.nodes)] ) 
+                                                                + "\n" ) #
 
         else:
             table_nodename_filename_internal_nodes.write( str(treenode.label) + ";" + str(path_to_network) + "\n" )
-            table_orthogroups_in_networks_internal_nodes.write( str(treenode.label) + ";" + ",".join( [str(x) for x in list(associated_network.nodes)] ) + "\n" )
+            table_orthogroups_in_networks_internal_nodes.write( str(treenode.label) + ";" 
+                                                               + ",".join( [str(x) 
+                                                                            for x in list(associated_network.nodes)] ) 
+                                                               + "\n" )
 
         if verbose:
             print("         n_nodes= ", len(associated_network.nodes))

@@ -1,7 +1,7 @@
+from pathlib import Path
 import networkx as nx # To manage network structures.
 from math import sqrt # Useful numeric function.
 import statistics as stat
-from scipy.stats import shapiro
 import multiprocessing
 from tqdm import tqdm
 import os
@@ -93,36 +93,35 @@ def monitor_network_evolution(list_args):
     k = list_args[12]
     output_file = list_args[13]
 
-    outfile = open(output_file, "w")
-    outfile.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
-    print(f"Launching simulation {k}...")
+    with output_file.open("w") as outfile:
+        outfile.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
+        print(f"Launching simulation {k}...")
 
-    network = ne.initial_network_generator(network_model, network_model_parameters)
-    n = 0
+        network = ne.initial_network_generator(network_model, network_model_parameters)
+        n = 0
 
-    if auto_sigma_adjustment:
-        sigma_nodes = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
-        sigma_density = mu_density*mu_relative_range*sqrt(theta_density/2)
+        if auto_sigma_adjustment:
+            sigma_nodes = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
+            sigma_density = mu_density*mu_relative_range*sqrt(theta_density/2)
 
-    mapping_step_to_set_nodes_edges = dict()
+        mapping_step_to_set_nodes_edges = dict()
 
-    for i in tqdm(range(n_steps)):
+        for i in tqdm(range(n_steps)):
 
-        if i==0:
-            mapping_step_to_set_nodes_edges[i] = { "nodes":set(network.nodes), "edges":set(network.edges) }
+            if i==0:
+                mapping_step_to_set_nodes_edges[i] = { "nodes":set(network.nodes), "edges":set(network.edges) }
 
-        # Compute metrics and write results
-        text = analyze_network(network, i, mapping_step_to_set_nodes_edges)
+            # Compute metrics and write results
+            text = analyze_network(network, i, mapping_step_to_set_nodes_edges)
 
-        outfile.write(text)
+            outfile.write(text)
         
-        # Compute an evolutionary step
-        network, n = ne.network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n,
-                                                                     theta_nodes, mu_nodes, sigma_nodes,
-                                                                     theta_density, mu_density, sigma_density)
+            # Compute an evolutionary step
+            network, n = ne.network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n,
+                                                                         theta_nodes, mu_nodes, sigma_nodes,
+                                                                         theta_density, mu_density, sigma_density)
     
     print(f"   Simulation {k} done.")
-    outfile.close()
 
 
 
@@ -136,32 +135,27 @@ def compute_trajectories_and_write_output_file(outdir, network_model, network_mo
     # analyze/combine trajectories > output_file
 
     # Build output directory
-    if outdir[-1] != "/":
-        outdir = outdir + "/"
-    if not os.path.exists(outdir):
-        os.makedirs(outdir)
-
-    summary_file_path = str(outdir) + "summary_file_evol_networks.csv"
-    summary_file = open(summary_file_path, "w")
-    summary_file.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
-
-    list_arguments = [ [network_model, network_model_parameters, evol_type,
-                        theta_nodes, mu_nodes, sigma_nodes,
-                        theta_density, mu_density, sigma_density,
-                        mu_relative_range, auto_sigma_adjustment, n_steps, i,
-                        f"{outdir}network_evolution_{i}.csv"] for i in range(1,n_iterations+1) ]
-
-    pool = multiprocessing.Pool(n_threads)
-    pool.map(monitor_network_evolution, list_arguments)
-    pool.close()
-
-    for file_path in os.listdir(outdir):
-        full_path = str(outdir) + file_path
-        if full_path != str(outdir) + "summary_file_evol_networks.csv":
-            result_file = open(full_path, "r")
-            next(result_file) # skip header
-            for line in result_file:
-                summary_file.write(line)
-            result_file.close()
+    outdir.mkdir(parents=True, exist_ok=True)
     
-    summary_file.close()
+
+    summary_file_path = outdir / "summary_file_evol_networks.csv"
+    with summary_file_path.open("w") as summary_file:
+        summary_file.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
+
+        list_arguments = [ [network_model, network_model_parameters, evol_type,
+                            theta_nodes, mu_nodes, sigma_nodes,
+                            theta_density, mu_density, sigma_density,
+                            mu_relative_range, auto_sigma_adjustment, n_steps, i,
+                            outdir / f"network_evolution_{i}.csv"] for i in range(1,n_iterations+1) ]
+
+        pool = multiprocessing.Pool(n_threads)
+        pool.map(monitor_network_evolution, list_arguments)
+        pool.close()
+
+        for filepath in outdir.iterdir():
+            if filepath.resolve() != summary_file_path.resolve(): # for every file but the summary file:
+                with filepath.open("r") as result_file:
+                    next(result_file) # skip header
+                    for line in result_file:
+                        summary_file.write(line)
+

@@ -1,5 +1,6 @@
 import dendropy as ddp # To manage tree structures.
 import random as rd # To build branches of random length.
+from pathlib import Path
 
 
 
@@ -124,10 +125,9 @@ def build_tree(n_leaves, topology, total_length_to_normalize, outdir):
         if not node == simulated_tree.seed_node:
             node.edge_length = float(node.edge_length) * (total_length_to_normalize / total_length_branches)
 
-    path_tree_outfile = str(outdir) + "Tree_EF_1/simulated_tree.nwk"
-    tree_outfile = open(path_tree_outfile, "w")
-    tree_outfile.write(simulated_tree.as_string(schema="newick"))
-    tree_outfile.close()
+    path_tree_outfile = outdir / "Tree_EF_1" / "simulated_tree.nwk"
+    with path_tree_outfile.open("w") as tree_outfile:
+        tree_outfile.write(simulated_tree.as_string(schema="newick"))
 
     return simulated_tree, path_tree_outfile
 
@@ -142,34 +142,34 @@ def expand_tree(tree_file, expansion_factor, outdir):
     by this transformation.
     '''
 
-    treefile = open(tree_file, "r")
-    tree_text = ""
-    for line in treefile:
-        tree_text = tree_text + line.rstrip()
+    with tree_file.open("r") as treefile:
+        tree_text = ""
+        for line in treefile:
+            tree_text = tree_text + line.rstrip()
 
-    new_tree_text = ""
-    is_branch_length = False
+        new_tree_text = ""
+        is_branch_length = False
 
-    for char in tree_text:
+        for char in tree_text:
 
-        if char == ":":
-            is_branch_length = True
-            value = ""
-            new_tree_text = new_tree_text + char
-        else:
-            if not is_branch_length:
+            if char == ":":
+                is_branch_length = True
+                value = ""
                 new_tree_text = new_tree_text + char
             else:
-                if char in "0123456789.":
-                    value = value + char
+                if not is_branch_length:
+                    new_tree_text = new_tree_text + char
                 else:
-                    is_branch_length = False
-                    new_value = expansion_factor * float(value)
-                    new_tree_text = new_tree_text + str(new_value) + char
-    
-    output_tree_file = str(outdir) + "Tree_EF_" + str(expansion_factor) + "/simulated_tree.nwk"
-    outfile = open(output_tree_file, "w")
-    outfile.write(new_tree_text + "\n")
-    outfile.close()
+                    if char in "0123456789.":
+                        value = value + char
+                    else:
+                        is_branch_length = False
+                        new_value = expansion_factor * float(value)
+                        new_tree_text = new_tree_text + str(new_value) + char
+
+    ef = str(expansion_factor)
+    output_tree_file = outdir / f"Tree_EF_{ef}" / "simulated_tree.nwk"
+    with output_tree_file.open("w") as outfile:
+        outfile.write(new_tree_text + "\n")
 
     return output_tree_file

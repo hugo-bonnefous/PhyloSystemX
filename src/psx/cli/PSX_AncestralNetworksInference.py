@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse # To transform command line inputs into python variables.
+from pathlib import Path
 from psx.modules.inference.core_inference import run_inference
 
 
@@ -11,15 +12,15 @@ def parser():
     
     # Necessary inputs (mostly data).
     parser.add_argument("-t", "--tree",
-                        type=str,
+                        type=Path,
                         required=True,
                         help="File path to a rooted phylogenetic tree in newick format.")
     parser.add_argument("-l", "--table-leafname-filename",
-                        type=str,
+                        type=Path,
                         required=True,
                         help="Path to a csv table linking network files (as file paths) to leaves of the phylogenetic tree (as leaf names). One network per line in the following format: leaf_name;network_file_path")
     parser.add_argument("-o", "--output-directory",
-                        type=str,
+                        type=Path,
                         required=True,
                         help="Path to an output directory (empty) to store result files. The directory will be used if it already exists, created elseway.")
 
@@ -41,7 +42,7 @@ def parser():
                         default=1,
                         help="Optional. Cost of losing an interaction for SAMN/Sankoff computation (default to 1).")
     parser.add_argument("--table-leafname-orthogroups",
-                        type=str,
+                        type=Path,
                         default="",
                         help="Optional. Path to a file listing orthogroups known to exist in leaves of the tree. One leaf per line, in the following format: leaf_name;group1,group2,group3...")
     parser.add_argument("--rename-internal-treenodes",

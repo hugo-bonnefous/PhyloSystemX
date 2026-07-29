@@ -1,4 +1,5 @@
 import os # To create files and directories.
+from pathlib import Path
 from math import sqrt # Useful numeric function.
 import time as time # Useful from time to time :) (to quantify time).
 
@@ -8,26 +9,28 @@ import psx.modules.simulation.network_evolution as ne
 
 
 def make_output_directory(outdir, expansion_factors):
-    if outdir[-1] != "/":
-        outdir = outdir + "/"
-    if not os.path.exists(outdir):
-        os.makedirs(outdir)
+
+    outdir.mkdir(parents=True, exist_ok=True)
 
     list_EF = [1] # The expansion factor "1" corresponding to initial tree is not among the expansion_factors variable.
     if expansion_factors:
         for exp_factor in expansion_factors:
             list_EF.append(exp_factor)
     for EF in list_EF:
-        subdir = str(outdir) + "Tree_EF_" + str(EF) + "/"
-        os.makedirs(subdir)
-        os.makedirs(subdir + "Raw_networks/")
-        os.makedirs(subdir + "Filtered_networks/")
-
-    return outdir, list_EF
-
+        EF_subdir = outdir / f"Tree_EF_{EF}"
+        for folder in [ "Raw_networks", "Filtered_networks" ]:
+           (EF_subdir / folder).mkdir(parents=True, exist_ok=True)
+        
+    return list_EF
 
 
-def run_simulation(outdir, evol_type, network_model, network_model_parameters, n_maturation_steps, n_leaves, topology, total_length, expansion_factors, theta_nodes, mu_nodes, sigma_nodes, theta_density, mu_density, sigma_density, mu_relative_range, auto_sigma_adjustment, p_missed_homology, p_edge_noise, edge_noise_type, verbose):
+
+def run_simulation(outdir, evol_type, network_model, network_model_parameters, n_maturation_steps,
+                   n_leaves, topology, total_length, expansion_factors,
+                   theta_nodes, mu_nodes, sigma_nodes,
+                   theta_density, mu_density, sigma_density,
+                   mu_relative_range, auto_sigma_adjustment,
+                   p_missed_homology, p_edge_noise, edge_noise_type, verbose):
 
     if auto_sigma_adjustment:
         sigma_nodes = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
@@ -35,7 +38,7 @@ def run_simulation(outdir, evol_type, network_model, network_model_parameters, n
     
     t0 = time.time()
     # Making output directory.
-    outdir, list_EF = make_output_directory(outdir, expansion_factors)
+    list_EF = make_output_directory(outdir, expansion_factors)
 
     # Building a phylogenetic tree.
     if verbose:
@@ -65,7 +68,9 @@ def run_simulation(outdir, evol_type, network_model, network_model_parameters, n
     if verbose:
         print("Building initial network...")
     initial_network = ne.initial_network_generator(network_model, network_model_parameters)
-    initial_network = ne.initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_range, theta_nodes, theta_density, initial_network, n_maturation_steps, verbose)
+    initial_network = ne.initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_range,
+                                                    theta_nodes, theta_density, initial_network,
+                                                    n_maturation_steps, verbose)
     if verbose:
         print("\n")
 
@@ -78,20 +83,24 @@ def run_simulation(outdir, evol_type, network_model, network_model_parameters, n
     for EF in list_EF:
         if verbose:
             print("   Simulation for EF", EF, ":")
-        subdir = str(outdir) + "Tree_EF_" + str(EF) + "/"
+        subdir = outdir / f"Tree_EF_{EF}"
 
         mapping_EF_to_result_files[EF] = dict()
         
-        mapping_EF_to_result_files = ne.evolution_network_along_a_tree(subdir, initial_network, theta_nodes, mu_nodes, sigma_nodes, theta_density, mu_density, sigma_density, p_missed_homology, p_edge_noise, edge_noise_type, verbose, mapping_EF_to_result_files, EF, evol_type)
+        mapping_EF_to_result_files = ne.evolution_network_along_a_tree(subdir, initial_network,
+                                                                       theta_nodes, mu_nodes, sigma_nodes,
+                                                                       theta_density, mu_density, sigma_density,
+                                                                       p_missed_homology, p_edge_noise, edge_noise_type,
+                                                                       verbose, mapping_EF_to_result_files, EF,
+                                                                       evol_type)
         if verbose:
             print("   Simulation for EF", EF, ": OK")
             print("\n")
     
     # Saving simulation parameters.
-    path_command_line_reminder = str(outdir) + "simulation_parameters.txt"
-    reminder = open(path_command_line_reminder, "w")
-    reminder.write("_____Parameters used for the simulation_____\n\n*****Seed_network*****\nSeed network model and parameters: " + str(network_model) + " " + str(network_model_parameters) + "\n\n*****Network evolution*****\ntheta_nodes: " + str(theta_nodes) + "\nmu_nodes: " + str(mu_nodes) + "\nsigma_nodes: " + str(sigma_nodes) + "\ntheta_density: " + str(theta_density) + "\nmu_density: " + str(mu_density) + "\nsigma_density: " + str(sigma_density) + "\np_missed_homology: " + str(p_missed_homology) + "\np_edge_noise: " + str(p_edge_noise) + "(" + str(edge_noise_type) + ")" + "\n\n*****Tree parameters*****\nn_leaves: " + str(n_leaves) + "\ntopology: " + str(topology) + "\nExpansion factors: " + str(expansion_factors) + "\n")
-    reminder.close()
+    path_command_line_reminder = outdir / "simulation_parameters.txt"
+    with path_command_line_reminder.open("w") as reminder:
+        reminder.write("_____Parameters used for the simulation_____\n\n*****Seed_network*****\nSeed network model and parameters: " + str(network_model) + " " + str(network_model_parameters) + "\n\n*****Network evolution*****\ntheta_nodes: " + str(theta_nodes) + "\nmu_nodes: " + str(mu_nodes) + "\nsigma_nodes: " + str(sigma_nodes) + "\ntheta_density: " + str(theta_density) + "\nmu_density: " + str(mu_density) + "\nsigma_density: " + str(sigma_density) + "\np_missed_homology: " + str(p_missed_homology) + "\np_edge_noise: " + str(p_edge_noise) + "(" + str(edge_noise_type) + ")" + "\n\n*****Tree parameters*****\nn_leaves: " + str(n_leaves) + "\ntopology: " + str(topology) + "\nExpansion factors: " + str(expansion_factors) + "\n")
 
     computational_time = time.time() - t0
     if verbose:

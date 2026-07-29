@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse # To transform command line inputs into python variables.
+from pathlib import Path
 from psx.modules.simulation.core_simulation import run_simulation
 
 
@@ -9,7 +10,7 @@ def parser():
     "This function converts commandline arguments to Python variables."
     parser = argparse.ArgumentParser(description="This program simulates the evolution of biological interaction networks along a phylogenetic tree. Evolutionary process involves node duplication (with partial edge conservation), node deletion and edge rewiring. Networks are undirected and unweighted.")
     parser.add_argument("-o", "--output-directory",
-                        type=str,
+                        type=Path,
                         required=True,
                         help="Path to the output directory.")
 

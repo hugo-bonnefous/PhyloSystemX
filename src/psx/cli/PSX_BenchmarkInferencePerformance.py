@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 import argparse # To transform command line inputs into python variables.
+from pathlib import Path
 from psx.modules.benchmark.core_benchmark import run_benchmark
 
 
@@ -8,7 +9,7 @@ from psx.modules.benchmark.core_benchmark import run_benchmark
 def parser():
     parser = argparse.ArgumentParser(description="This program computes a benchmark of the performances of the tool PSX_AncestralNetworkInference.py. (1) First, it uses PSX_NetworkEvolutionSimulator.py to simulate the evolution of protein interaction networks along a tree. (2) Then it uses PSX_AncestralNetworkInference.py to infer ancestral networks based on 'leaf' networks. (3) Finally, it compares inferred networks to simulated ones and compute recall and precision of the method. Those computations can be parallelized for more iterations. All results are summarized in a single output file.")
     parser.add_argument("-o", "--output-directory",
-                        type=str,
+                        type=Path,
                         required=True,
                         help="Path to the output directory.")
     parser.add_argument("-n", "--n-iterations",
