@@ -1,0 +1,42 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Temporary files
+.~lock.*
+*.swp
+
+# Analysis outputs
+Figures_M&M/
+Test_14_newarch/
+Tests/
+Tests_nb_leaves/
+*.pdf
+*.png
+*.svg
+*.csv
+*.txt
+*.nwk
+*.odt
+
+# Scripts
+*.R
+analyze_filtered_translated_networks.py
+analyze_vertices_conservation.py
+benchmark_nb_leaves.sh
+code_for_hugo/
+
+# Archives
+*.zip
+
+# Editors
+.vscode/
+
+
+
+
+
+
+
+
