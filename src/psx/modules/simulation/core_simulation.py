@@ -100,7 +100,22 @@ def run_simulation(outdir, evol_type, network_model, network_model_parameters, n
     # Saving simulation parameters.
     path_command_line_reminder = outdir / "simulation_parameters.txt"
     with path_command_line_reminder.open("w") as reminder:
-        reminder.write("_____Parameters used for the simulation_____\n\n*****Seed_network*****\nSeed network model and parameters: " + str(network_model) + " " + str(network_model_parameters) + "\n\n*****Network evolution*****\ntheta_nodes: " + str(theta_nodes) + "\nmu_nodes: " + str(mu_nodes) + "\nsigma_nodes: " + str(sigma_nodes) + "\ntheta_density: " + str(theta_density) + "\nmu_density: " + str(mu_density) + "\nsigma_density: " + str(sigma_density) + "\np_missed_homology: " + str(p_missed_homology) + "\np_edge_noise: " + str(p_edge_noise) + "(" + str(edge_noise_type) + ")" + "\n\n*****Tree parameters*****\nn_leaves: " + str(n_leaves) + "\ntopology: " + str(topology) + "\nExpansion factors: " + str(expansion_factors) + "\n")
+        reminder.write("_____Parameters used for the simulation_____\n\n"
+                       "*****Seed_network*****\n"
+                       "Seed network model and parameters: " +str(network_model) +" " +str(network_model_parameters) + "\n\n"
+                       "*****Network evolution*****\n"
+                       "theta_nodes: " + str(theta_nodes) + "\n"
+                       "mu_nodes: " + str(mu_nodes) + "\n"
+                       "sigma_nodes: " + str(sigma_nodes) + "\n"
+                       "theta_density: " + str(theta_density) + "\n"
+                       "mu_density: " + str(mu_density) + "\n"
+                       "sigma_density: " + str(sigma_density) + "\n"
+                       "p_missed_homology: " + str(p_missed_homology) + "\n"
+                       "p_edge_noise: " + str(p_edge_noise) + "(" + str(edge_noise_type) + ")" + "\n\n"
+                       "*****Tree parameters*****\n"
+                       "n_leaves: " + str(n_leaves) + "\n"
+                       "topology: " + str(topology) + "\n"
+                       "Expansion factors: " + str(expansion_factors) + "\n")
 
     computational_time = time.time() - t0
     if verbose:

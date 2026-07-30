@@ -94,7 +94,8 @@ def monitor_network_evolution(list_args):
     output_file = list_args[13]
 
     with output_file.open("w") as outfile:
-        outfile.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
+        outfile.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;"
+                      "Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
         print(f"Launching simulation {k}...")
 
         network = ne.initial_network_generator(network_model, network_model_parameters)
@@ -140,7 +141,8 @@ def compute_trajectories_and_write_output_file(outdir, network_model, network_mo
 
     summary_file_path = outdir / "summary_file_evol_networks.csv"
     with summary_file_path.open("w") as summary_file:
-        summary_file.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
+        summary_file.write("Step;N_nodes;N_edges;Density;Avg_clust_coeff;N_connected_components;"
+                           "Prop_main_CC;Degree_assortativity;Mean_degree;Median_degree;RP_nodes0;RP_edges0\n")
 
         list_arguments = [ [network_model, network_model_parameters, evol_type,
                             theta_nodes, mu_nodes, sigma_nodes,

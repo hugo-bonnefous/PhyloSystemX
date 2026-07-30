@@ -107,7 +107,7 @@ def try_to_build_edge(evol_type, N_modified, N, list_nodes):
                 N_modified.add_edge(ref_node, neighbor)
                 valid_edge = True
 
-            # If selected node has neighbors, try to build an edge between two of its neighbors (therefore building a triangle).
+            # If selected node has neighbors, try to build an edge between two of its neighbors (= build a triangle).
             while not valid_edge and list_neighbors_refnode:
                 node1 = rd.choice(list_neighbors_refnode)
                 set_neighbors_of_node1 = set(nx.neighbors(N_modified, node1))
@@ -124,7 +124,7 @@ def try_to_build_edge(evol_type, N_modified, N, list_nodes):
                     list_neighbors_refnode.remove(node1)
             n+=1
 
-    # Iff not valid edge, build randomly one. This does not occur within the range of published simulation parameters for the "clustered" option. 
+    # Iff not valid edge, build randomly one.
     # In parallel, it is the basic process for "uniform" option.
     while not valid_edge:
         pair_nodes = rd.sample(list_nodes, k=2)
@@ -218,7 +218,8 @@ def evolution_network_along_a_tree(subdir, initial_network,
     tree = ddp.Tree.get(path=treepath, schema="newick", rooting="default-rooted")
     for node in tree.leaf_node_iter():
         node_label =  str(node.taxon)
-        node_label = node_label.translate({ord(i): None for i in "'"})# Get rid of supplementary "'" added by "str(node.taxon)".
+        node_label = node_label.translate({ord(i): None for i in "'"})
+            # Get rid of supplementary "'" added by "str(node.taxon)".
         node.label = node_label
 
     # Path names declaration for network files.
@@ -271,7 +272,8 @@ def evolution_network_along_a_tree(subdir, initial_network,
                         print("         Iteration of evolution process n° ", i, "/", n_evolutionary_events)
                 associated_network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, associated_network, n,
                                                                                      theta_nodes, mu_nodes, sigma_nodes,
-                                                                                     theta_density, mu_density, sigma_density)
+                                                                                     theta_density, mu_density, 
+                                                                                     sigma_density)
                 
         # Keeping the network in memory, linked to its treenode.
         mapping_treenode_to_network[treenode] = associated_network
