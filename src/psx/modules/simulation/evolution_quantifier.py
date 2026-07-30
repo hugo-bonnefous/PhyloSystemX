@@ -1,16 +1,16 @@
-from pathlib import Path
-import networkx as nx # To manage network structures.
-from math import sqrt # Useful numeric function.
-import statistics as stat
 import multiprocessing
+from pathlib import Path
+import statistics as stat
+from math import sqrt # Useful numeric function.
+
+import networkx as nx # To manage network structures.
 from tqdm import tqdm
-import os
 
 import psx.modules.simulation.network_evolution as ne
 
 
 
-def find_biggest_connected_component(network):
+def find_biggest_connected_component(network: nx.Graph) -> float:
     n_nodes = len(list(network.nodes))
 
     size_biggest_cc = 0
@@ -27,7 +27,10 @@ def find_biggest_connected_component(network):
 
 
 
-def check_turnover_of_nodes_and_edges(network, current_step, ref_step, mapping_step_to_set_nodes_edges):
+def check_turnover_of_nodes_and_edges(network: nx.Graph, 
+                                      current_step: int, 
+                                      ref_step: int, 
+                                      mapping_step_to_set_nodes_edges: dict) -> tuple[float, float]:
 
     if current_step >= ref_step:
 
@@ -47,7 +50,9 @@ def check_turnover_of_nodes_and_edges(network, current_step, ref_step, mapping_s
 
 
 
-def analyze_network(network, step, mapping_step_to_set_nodes_edges):
+def analyze_network(network: nx.Graph, 
+                    step: int, 
+                    mapping_step_to_set_nodes_edges: dict) -> str:
 
     n_nodes = len(list(network.nodes))
     n_edges = len(list(network.edges))
@@ -76,7 +81,7 @@ def analyze_network(network, step, mapping_step_to_set_nodes_edges):
 
 
 
-def monitor_network_evolution(list_args):
+def monitor_network_evolution(list_args: list) -> None:
 
     network_model = list_args[0]
     network_model_parameters = list_args[1]
@@ -105,7 +110,7 @@ def monitor_network_evolution(list_args):
             sigma_nodes = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
             sigma_density = mu_density*mu_relative_range*sqrt(theta_density/2)
 
-        mapping_step_to_set_nodes_edges = dict()
+        mapping_step_to_set_nodes_edges = {}
 
         for i in tqdm(range(n_steps)):
 
@@ -126,11 +131,11 @@ def monitor_network_evolution(list_args):
 
 
 
-def compute_trajectories_and_write_output_file(outdir, network_model, network_model_parameters, evol_type,
-                                               theta_nodes, mu_nodes, sigma_nodes,
-                                               theta_density, mu_density, sigma_density,
-                                               mu_relative_range, auto_sigma_adjustment,
-                                               n_steps, n_iterations, n_threads):
+def compute_trajectories_and_write_output_file(outdir: Path, network_model: str, network_model_parameters: list, evol_type: str,
+                                               theta_nodes: float, mu_nodes: float, sigma_nodes: float,
+                                               theta_density: float, mu_density: float, sigma_density: float,
+                                               mu_relative_range: float, auto_sigma_adjustment: bool,
+                                               n_steps: int, n_iterations: int, n_threads: int) -> None:
 
     # build trajectories n times (parallel computing) for a given set of parameters
     # analyze/combine trajectories > output_file

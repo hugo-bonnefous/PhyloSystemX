@@ -8,7 +8,7 @@ import psx.modules.simulation.network_evolution as ne
 
 
 
-def make_output_directory(outdir, expansion_factors):
+def make_output_directory(outdir: Path, expansion_factors: list) -> list:
 
     outdir.mkdir(parents=True, exist_ok=True)
 
@@ -25,12 +25,13 @@ def make_output_directory(outdir, expansion_factors):
 
 
 
-def run_simulation(outdir, evol_type, network_model, network_model_parameters, n_maturation_steps,
-                   n_leaves, topology, total_length, expansion_factors,
-                   theta_nodes, mu_nodes, sigma_nodes,
-                   theta_density, mu_density, sigma_density,
-                   mu_relative_range, auto_sigma_adjustment,
-                   p_missed_homology, p_edge_noise, edge_noise_type, verbose):
+def run_simulation(outdir: Path, evol_type: str, network_model: str, network_model_parameters: list, 
+                   n_maturation_steps: int,
+                   n_leaves: int, topology: str, total_length: float, expansion_factors: list,
+                   theta_nodes: float, mu_nodes: float, sigma_nodes: float,
+                   theta_density: float, mu_density: float, sigma_density: float,
+                   mu_relative_range: float, auto_sigma_adjustment: bool,
+                   p_missed_homology: float, p_edge_noise: float, edge_noise_type: str, verbose: bool) -> dict:
 
     if auto_sigma_adjustment:
         sigma_nodes = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
@@ -44,7 +45,7 @@ def run_simulation(outdir, evol_type, network_model, network_model_parameters, n
     if verbose:
         print("\n")
         print("Building phylogenetic tree...")
-    list_treefile_path = list()
+    list_treefile_path = []
     simulated_tree, path_tree_outfile = tm.build_tree(n_leaves, topology, total_length, outdir)
     list_treefile_path.append(path_tree_outfile)
     if verbose:
@@ -79,13 +80,13 @@ def run_simulation(outdir, evol_type, network_model, network_model_parameters, n
         print("Simulating network evolution along the phylogenetic tree...")
         print("\n")
     # For every version of the tree:
-    mapping_EF_to_result_files = dict()
+    mapping_EF_to_result_files = {}
     for EF in list_EF:
         if verbose:
             print("   Simulation for EF", EF, ":")
         subdir = outdir / f"Tree_EF_{EF}"
 
-        mapping_EF_to_result_files[EF] = dict()
+        mapping_EF_to_result_files[EF] = {}
         
         mapping_EF_to_result_files = ne.evolution_network_along_a_tree(subdir, initial_network,
                                                                        theta_nodes, mu_nodes, sigma_nodes,

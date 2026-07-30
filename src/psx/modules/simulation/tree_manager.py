@@ -1,10 +1,11 @@
-import dendropy as ddp # To manage tree structures.
-import random as rd # To build branches of random length.
 from pathlib import Path
 
+import dendropy as ddp # To manage tree structures.
+import random as rd # To build branches of random length.
 
 
-def is_a_power_of_2(value):
+
+def is_a_power_of_2(value: int) -> bool:
     '''
     This function checks whether a number is a power of 2.
     '''
@@ -20,7 +21,10 @@ def is_a_power_of_2(value):
 
 
 
-def build_tree(n_leaves, topology, total_length_to_normalize, outdir):
+def build_tree(n_leaves: int, 
+               topology: str, 
+               total_length_to_normalize: float, 
+               outdir: Path) -> tuple[ddp.Tree, Path]:
     '''
     This function builds a tree, based on a number of leaves and a topology, 
     either fully-balanced ("symetrical") or fully-unbalanced ("asymetrical").
@@ -119,10 +123,9 @@ def build_tree(n_leaves, topology, total_length_to_normalize, outdir):
         leaf = final_list_leaves[m]
         taxon = list_taxa[m]
         leaf.taxon = taxon_namespace.get_taxon(str(taxon))
-        leaf_label = str(taxon)
     
     for node in simulated_tree.postorder_node_iter():
-        if not node == simulated_tree.seed_node:
+        if node != simulated_tree.seed_node:
             node.edge_length = float(node.edge_length) * (total_length_to_normalize / total_length_branches)
 
     path_tree_outfile = outdir / "Tree_EF_1" / "simulated_tree.nwk"
@@ -133,7 +136,7 @@ def build_tree(n_leaves, topology, total_length_to_normalize, outdir):
 
 
 
-def expand_tree(tree_file, expansion_factor, outdir):
+def expand_tree(tree_file: Path, expansion_factor: float, outdir: Path) -> Path:
     '''
     This function builds a new tree from an existing one (newick format file), 
     by multiplying the length of every branch by "expansion_factor", and store 

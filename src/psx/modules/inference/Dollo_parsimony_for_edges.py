@@ -1,12 +1,14 @@
-# Precision about module importation: the 'tree' argument is a dendropy object, but dendropy is not explicitely called in this file, so not imported here.
+import dendropy as ddp
+
+
+#################### Functions to infer ancestral edges (orthogroup type: simple) ####################
 
 
 
-################################################## Functions to infer ancestral edges (orthogroup type: simple) ##################################################
-
-
-
-def infer_ancestral_edges_as_orthologous_objects(tree, set_edges_in_leaves, mapping_edge_to_leaves, mapping_leafname_to_leafnode):
+def infer_ancestral_edges_as_orthologous_objects(tree: ddp.Tree, 
+                                                 set_edges_in_leaves: set, 
+                                                 mapping_edge_to_leaves: dict, 
+                                                 mapping_leafname_to_leafnode: dict) -> dict:
     '''
     This function infers edges existing in internal nodes of the tree 
     (in short: Dollo parsimony with the same behaviour than the function 
@@ -14,7 +16,7 @@ def infer_ancestral_edges_as_orthologous_objects(tree, set_edges_in_leaves, mapp
     but for edges).
     '''
 
-    mapping_treenode_to_set_edges = dict()
+    mapping_treenode_to_set_edges = {}
     for treenode in tree.preorder_node_iter():
         mapping_treenode_to_set_edges[str(treenode.label)] = set()
 
@@ -22,19 +24,33 @@ def infer_ancestral_edges_as_orthologous_objects(tree, set_edges_in_leaves, mapp
     for edge in set_edges_in_leaves:
         
         set_leaf_names_with_edge = mapping_edge_to_leaves[edge].copy()
-        common_ancestor = str(tree.mrca(taxon_labels = list(set_leaf_names_with_edge)).label) # Identify the origin of the edge.
+        common_ancestor = str(tree.mrca(taxon_labels = list(set_leaf_names_with_edge)).label) 
+        # Identify the origin of the edge.
 
         list_already_browsed_nodes = []
-        list_leaf_nodes_with_edge = [ mapping_leafname_to_leafnode[leaf_name] for leaf_name in set_leaf_names_with_edge ]
+        list_leaf_nodes_with_edge = [ mapping_leafname_to_leafnode[leaf_name] 
+                                     for leaf_name in set_leaf_names_with_edge ]
 
         for leaf_node in list_leaf_nodes_with_edge:
-            recursive_edge_inference(edge, tree, leaf_node, common_ancestor, list_already_browsed_nodes, mapping_edge_to_leaves, mapping_treenode_to_set_edges)
+            recursive_edge_inference(edge, 
+                                     tree, 
+                                     leaf_node, 
+                                     common_ancestor, 
+                                     list_already_browsed_nodes, 
+                                     mapping_edge_to_leaves, 
+                                     mapping_treenode_to_set_edges)
 
     return mapping_treenode_to_set_edges
 
 
 
-def recursive_edge_inference(edge, tree, current_node, common_ancestor, list_already_browsed_nodes, mapping_edge_to_leaves, mapping_treenode_to_set_edges):
+def recursive_edge_inference(edge: str, 
+                             tree: ddp.Tree, 
+                             current_node: ddp.Node, 
+                             common_ancestor: str, 
+                             list_already_browsed_nodes: list, 
+                             mapping_edge_to_leaves: dict, 
+                             mapping_treenode_to_set_edges: dict) -> None:
 
     node_label = str(current_node.label)
     if node_label not in list_already_browsed_nodes:
@@ -45,23 +61,32 @@ def recursive_edge_inference(edge, tree, current_node, common_ancestor, list_alr
 
         if node_label != common_ancestor:
             parental_node = current_node.parent_node
-            recursive_edge_inference(edge, tree, parental_node, common_ancestor, list_already_browsed_nodes, mapping_edge_to_leaves, mapping_treenode_to_set_edges)
+            recursive_edge_inference(edge, 
+                                     tree, 
+                                     parental_node, 
+                                     common_ancestor, 
+                                     list_already_browsed_nodes, 
+                                     mapping_edge_to_leaves, 
+                                     mapping_treenode_to_set_edges)
 
 
 
-################################################## Functions to infer ancestral edges (orthogroup type: hierarchic) ##################################################
+#################### Functions to infer ancestral edges (orthogroup type: hierarchic) ####################
 
 # WARNING: this part of the PSX_AncestralNetworksInference tool has not been benchmarked/reviewed.
-# The publication related to the PSX_AncestralNetworksInference tool only presents the methods based on 'simple' orthogroup type.
+# The publication related to the PSX_AncestralNetworksInference tool only presents the methods 
+# based on 'simple' orthogroup type.
 
 # In other words: congratulations, you just found an easter egg!
     # Feel free to explore the behavior of this part of the tool.
-    # Feel free to build your own benchmark (you can use/adapt PSX_NetworkEvolutionSimulator and PSX_BenchmarkInferrencePerformance).
+    # Feel free to build your own benchmark (you can use/adapt PSX_NetworkEvolutionSimulator and 
+    # PSX_BenchmarkInferrencePerformance).
     # Use at your own risk for no benchmark exists related to this method yet.
 
 
 
-def get_local_form_of_ulterior_orthogroup(orthogroup_to_translate, set_local_orthogroups):
+def get_local_form_of_ulterior_orthogroup(orthogroup_to_translate: str, 
+                                          set_local_orthogroups: set) -> str:
     '''
     This function gets the local (ancestral) form of an ulterior (child) 
     orthogroup, in hierarchic notation.
@@ -82,7 +107,8 @@ def get_local_form_of_ulterior_orthogroup(orthogroup_to_translate, set_local_ort
 
 
 
-def truncate_group_ID(string, delimiter):
+def truncate_group_ID(string: str, 
+                      delimiter: str) -> str:
     '''
     This function truncate the last part of a hierarchic index.
     Example: input '1.4.3' -> output '1.4'
@@ -98,7 +124,9 @@ def truncate_group_ID(string, delimiter):
 
 
 
-def get_internal_form_of_leaf_edge(leaf_edge, node_label, mapping_leaf_orthogroup_to_local_orthogroup):
+def get_internal_form_of_leaf_edge(leaf_edge: str, 
+                                   node_label: str, 
+                                   mapping_leaf_orthogroup_to_local_orthogroup: dict) -> str:
     '''
     This function gets the local (ancestral) form of an ulterior (child) 
     edge, in hierarchic notation.
@@ -118,7 +146,8 @@ def get_internal_form_of_leaf_edge(leaf_edge, node_label, mapping_leaf_orthogrou
 
 
 
-def find_possible_descendent_edges(edge_current_node, set_child_node_orthogroups):
+def find_possible_descendent_edges(edge_current_node: str, 
+                                   set_child_node_orthogroups: set) -> set:
 
     orthogroup1, orthogroup2 = str(edge_current_node).split(";")
     length1, length2 = len(orthogroup1), len(orthogroup2)
@@ -141,13 +170,17 @@ def find_possible_descendent_edges(edge_current_node, set_child_node_orthogroups
 
 
 
-def infer_names_possible_edges_hierarchic_Dollo(tree, set_edges_in_leaves, set_orthogroups_in_leaves, mapping_nodes_to_orthogroups):
+def infer_names_possible_edges_hierarchic_Dollo(tree: ddp.Tree, 
+                                                set_edges_in_leaves: set, 
+                                                set_orthogroups_in_leaves: set, 
+                                                mapping_nodes_to_orthogroups: dict) -> tuple[dict, dict]:
 
-    mapping_treenode_to_possible_edges = dict()
-    mapping_possible_edge_to_leaves = dict()
+    mapping_treenode_to_possible_edges = {}
+    mapping_possible_edge_to_leaves = {}
     set_all_possible_edges = set()
 
-    mapping_leaf_orthogroup_to_local_orthogroup = {} # First browsing, to map leaf orthogroups to local ones (both leaves and internal nodes included, mapping used later).
+    mapping_leaf_orthogroup_to_local_orthogroup = {} 
+    # First browsing, to map leaf orthogroups to local ones (both leaves and internal nodes included, mapping used later).
     for node in tree.postorder_node_iter():
 
         node_label = str(node.label)
@@ -185,11 +218,13 @@ def infer_names_possible_edges_hierarchic_Dollo(tree, set_edges_in_leaves, set_o
 
 
 
-def inference_existing_edges_hierarchic_Dollo(tree, mapping_treenode_to_possible_edges, mapping_possible_edge_to_leaves):
+def inference_existing_edges_hierarchic_Dollo(tree: ddp.Tree, 
+                                              mapping_treenode_to_possible_edges: dict, 
+                                              mapping_possible_edge_to_leaves: dict) -> dict:
 
-    mapping_treenode_to_existing_edges = dict() # The result mapping we need!
-    mapping_treenode_to_computed_edges = dict() # An intermediate mapping necessary to obtain the previous one.
-    mapping_node_to_edge_confidence_scores = dict() # Another useful intermediate mapping.
+    mapping_treenode_to_existing_edges = {} # The result mapping we need!
+    mapping_treenode_to_computed_edges = {} # An intermediate mapping necessary to obtain the previous one.
+    mapping_node_to_edge_confidence_scores = {} # Another useful intermediate mapping.
 
     for possible_edge in mapping_possible_edge_to_leaves: # For every possible edge:
 
@@ -214,7 +249,7 @@ def inference_existing_edges_hierarchic_Dollo(tree, mapping_treenode_to_possible
         set_computed_edges = mapping_treenode_to_computed_edges[treenode_label]
         set_existing_edges = set_possible_edges.intersection(set_computed_edges)
 
-        mapping_treenode_to_existing_edges[treenode_label] = dict()
+        mapping_treenode_to_existing_edges[treenode_label] = {}
         for existing_edge in set_existing_edges:
             mapping_treenode_to_existing_edges[treenode_label][existing_edge] = mapping_node_to_edge_confidence_scores[treenode_label][existing_edge]
     
@@ -253,7 +288,7 @@ def recursive_computing_of_possible_edge_confidence_score(mapping_node_to_edge_c
 
             current_node_label = str(current_node.label)
             if current_node_label not in mapping_node_to_edge_confidence_scores:
-                mapping_node_to_edge_confidence_scores[current_node_label] = dict()
+                mapping_node_to_edge_confidence_scores[current_node_label] = {}
 
             set_descendent_leaves_with_existing_edge = set(list_leaf_labels_with_edge).intersection(set(list_descendent_leaves))
 

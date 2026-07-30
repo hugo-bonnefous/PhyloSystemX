@@ -1,12 +1,14 @@
-# Precision about module importation: the 'tree' argument is a dendropy object, but dendropy is not explicitely called in this file, so not imported here.
+
+import dendropy as ddp
+
+
+#################### Functions to infer ancestral orthogroups (type: simple) ####################
 
 
 
-################################################## Functions to infer ancestral orthogroups (type: simple) ##################################################
-
-
-
-def infer_ancestral_orthogroups(tree, set_orthogroups_in_leaves, mapping_orthogroups_to_nodes):
+def infer_ancestral_orthogroups(tree: ddp.Tree, 
+                                set_orthogroups_in_leaves: set, 
+                                mapping_orthogroups_to_nodes: dict) -> tuple[dict, dict, dict]:
     '''
     This function infers orthogroups existing in internal nodes of 
     the tree, using following assumptions (Dollo parsimony):
@@ -21,12 +23,12 @@ def infer_ancestral_orthogroups(tree, set_orthogroups_in_leaves, mapping_orthogr
     and that it has only been conserved or lost after this event.
     '''
 
-    mapping_nodes_to_orthogroups = dict()
+    mapping_nodes_to_orthogroups = {}
     for treenode in tree.preorder_node_iter():
         mapping_nodes_to_orthogroups[str(treenode.label)] = set()
 
     # Mapping leaf_name (type: str) to leaf_node (type: treenode) in mapping_leafname_to_leafnode.
-    mapping_leafname_to_leafnode = dict()
+    mapping_leafname_to_leafnode = {}
     for leaf_node in tree.leaf_node_iter():
         leaf_name = str(leaf_node.label)
         mapping_leafname_to_leafnode[leaf_name] = leaf_node
@@ -35,20 +37,29 @@ def infer_ancestral_orthogroups(tree, set_orthogroups_in_leaves, mapping_orthogr
     for orthogroup in set_orthogroups_in_leaves:
 
         set_leaf_names_with_orthogroup = mapping_orthogroups_to_nodes[orthogroup].copy()
-        common_ancestor = str(tree.mrca(taxon_labels = list(set_leaf_names_with_orthogroup)).label) # Identify the origin of the orthogroup.
+        common_ancestor = str(tree.mrca(taxon_labels = list(set_leaf_names_with_orthogroup)).label) 
+            # Identify the origin of the orthogroup.
 
         list_already_browsed_nodes = []
-        list_leaf_nodes_with_orthogroup = [ mapping_leafname_to_leafnode[leaf_name] for leaf_name in set_leaf_names_with_orthogroup ]
+        list_leaf_nodes_with_orthogroup = [ mapping_leafname_to_leafnode[leaf_name] 
+                                           for leaf_name in set_leaf_names_with_orthogroup ]
 
         for leaf_node in list_leaf_nodes_with_orthogroup:
-            # From each leaf with orthogroup, browse the tree towards root; stop when reaching common_ancestor; add orthogroup to any node traversed on the way to common_ancestor (in mapping_nodes_to_orthogroups).
-            recursive_orthogroup_inference(orthogroup, leaf_node, common_ancestor, list_already_browsed_nodes, mapping_orthogroups_to_nodes, mapping_nodes_to_orthogroups)
+            # From each leaf with orthogroup, browse the tree towards root; stop when reaching common_ancestor; 
+            # add orthogroup to any node traversed on the way to common_ancestor (in mapping_nodes_to_orthogroups).
+            recursive_orthogroup_inference(orthogroup, leaf_node, common_ancestor, list_already_browsed_nodes, 
+                                           mapping_orthogroups_to_nodes, mapping_nodes_to_orthogroups)
 
     return mapping_orthogroups_to_nodes, mapping_nodes_to_orthogroups, mapping_leafname_to_leafnode
 
 
 
-def recursive_orthogroup_inference(orthogroup, current_node, common_ancestor, list_already_browsed_nodes, mapping_orthogroups_to_nodes, mapping_nodes_to_orthogroups):
+def recursive_orthogroup_inference(orthogroup: str, 
+                                   current_node: ddp.Node, 
+                                   common_ancestor: str, 
+                                   list_already_browsed_nodes: list, 
+                                   mapping_orthogroups_to_nodes: dict, 
+                                   mapping_nodes_to_orthogroups: dict) -> None:
     '''
     Subfunction of infer_ancestral_orthogroups.
     For a given orthogroup of identified origin/LCA, browse a lineage 
@@ -60,21 +71,28 @@ def recursive_orthogroup_inference(orthogroup, current_node, common_ancestor, li
     if node_label not in list_already_browsed_nodes:
 
         mapping_nodes_to_orthogroups[node_label].add(orthogroup)
-        mapping_orthogroups_to_nodes[orthogroup].add(node_label) # This direct modification of the dictionnary is the key part of the recursive function.
+        mapping_orthogroups_to_nodes[orthogroup].add(node_label)
+            # This direct modification of the dictionnary is the key part of the recursive function.
 
         list_already_browsed_nodes.append(node_label)
 
         if node_label != common_ancestor:
             parental_node = current_node.parent_node
-            recursive_orthogroup_inference(orthogroup, parental_node, common_ancestor, list_already_browsed_nodes, mapping_orthogroups_to_nodes, mapping_nodes_to_orthogroups)
+            recursive_orthogroup_inference(orthogroup, 
+                                           parental_node, 
+                                           common_ancestor, 
+                                           list_already_browsed_nodes, 
+                                           mapping_orthogroups_to_nodes, 
+                                           mapping_nodes_to_orthogroups)
 
 
 
-################################################## Functions to infer ancestral orthogroups (type: hierarchic) ##################################################
+#################### Functions to infer ancestral orthogroups (type: hierarchic) ####################
 
 
 
-def infer_ancestral_hierarchic_homology_groups(tree, mapping_leafnode_to_orthogroups):
+def infer_ancestral_hierarchic_homology_groups(tree: ddp.Tree, 
+                                               mapping_leafnode_to_orthogroups: dict) -> dict:
     '''
     This function computes orthogroups existing in internal nodes of 
     the tree, with their precise hierarchical form. In the hierarchical 
@@ -95,20 +113,21 @@ def infer_ancestral_hierarchic_homology_groups(tree, mapping_leafnode_to_orthogr
     subsubgroup 11, etc.)
     '''
 
-    mapping_nodes_to_orthogroups = dict()
+    mapping_nodes_to_orthogroups = {}
     for node in tree.preorder_node_iter():
         mapping_nodes_to_orthogroups[str(node.label)] = set()
 
     ## FIRST STEP: identify the last common ancestor (treenode) of every group, whatever its hierarchical depth is
     #  (i.e. do the computation for 2, 3.7, 4.5.1, 4.5.1.12.24.7 and so on).
 
-    mapping_group_to_leaves = dict()
+    mapping_group_to_leaves = {}
 
-    # For each leaf of the phylogenetic tree: listing exhaustively all contemporary groups present + all their successive ancestral groups.
-    # I.e. if the leaf contains [1.4.3, 8.1, 12.6.3.3], the list will be [1, 1.4, 1.4.3, 8, 8.1, 12, 12.6, 12.6.3, 12.6.3.3].
+    # For each leaf of the phylogenetic tree: listing exhaustively all contemporary groups present 
+    # + all their successive ancestral groups.
+    # I.e. if the leaf contains [1.4.3, 8.1, 12.6.3.3], the list will be 
+    # [1, 1.4, 1.4.3, 8, 8.1, 12, 12.6, 12.6.3, 12.6.3.3].
     # Storing results in mapping_group_to_leaves.
-    for leaf in mapping_leafnode_to_orthogroups:
-        set_orthogroups = mapping_leafnode_to_orthogroups[leaf]
+    for leaf, set_orthogroups in mapping_leafnode_to_orthogroups.items():
         for orthogroup in set_orthogroups:
             mapping_nodes_to_orthogroups[leaf].add(orthogroup)
             set_ancestral_groups = obtain_all_ancestral_groups_of_a_recent_group(orthogroup)
@@ -117,20 +136,23 @@ def infer_ancestral_hierarchic_homology_groups(tree, mapping_leafnode_to_orthogr
                     mapping_group_to_leaves[group] = set()
                 mapping_group_to_leaves[group].add(leaf)
 
-    # For every group: identify the last common ancestor of all leaves containing either this group or/(and) one of its descendent groups 
+    # For every group: identify the last common ancestor of all leaves containing 
+    # either this group or/(and) one of its descendent groups 
     # (such descendant groups are considered to be instantiations of the older group of interest).
-    for group in mapping_group_to_leaves:
-        list_leaves = list(mapping_group_to_leaves[group])
+    for group, set_leaves in mapping_group_to_leaves.items():
+        list_leaves = list(set_leaves)
         
         if len(list_leaves)>1:
             common_ancestor = str(tree.mrca(taxon_labels = list_leaves).label)
-            mapping_nodes_to_orthogroups[common_ancestor] = solve_conflicts(group, mapping_nodes_to_orthogroups[common_ancestor])
+            mapping_nodes_to_orthogroups[common_ancestor] = solve_conflicts(group, 
+                                                                            mapping_nodes_to_orthogroups[common_ancestor])
 
 
     ## SECOND STEP: from the root, propagate every annotation of presence of a group towards the leaves. 
-    # For a given group, stop propagating when either (1) the current internal node has no leaf containing a version of this group (or a version of a descendent group), or 
-    # (2) the current internal node possesses at least one more recent version of the group of interest, due to duplication(s) 
-    # (in this second case, start propagating the most recent group instead of the previous one).
+    # For a given group, stop propagating when either 
+    # (1) the current internal node has no leaf containing a version of this group (or a version of a descendent group),
+    # or (2) the current internal node possesses at least one more recent version of the group of interest, 
+    # due to duplication(s) (in this second case, start propagating the most recent group instead of the previous one).
 
     for current_node in tree.preorder_internal_node_iter(exclude_seed_node=True):
 
@@ -139,17 +161,19 @@ def infer_ancestral_hierarchic_homology_groups(tree, mapping_leafnode_to_orthogr
         set_orthogroups_to_propagate = mapping_nodes_to_orthogroups[parent_node_label].copy()
         set_current_node_orthogroups = mapping_nodes_to_orthogroups[current_node_label]
 
-        set_descendent_leaf_nodes = set([node.taxon.label for node in current_node.leaf_nodes()])
+        set_descendent_leaf_nodes = { node.taxon.label for node in current_node.leaf_nodes() }
 
         set_ancestral_groups_not_to_propagate = set()
         for group in set_current_node_orthogroups:
             set_ancestral_groups_not_to_propagate = set_ancestral_groups_not_to_propagate.union(obtain_all_ancestral_groups_of_a_recent_group(group))
         for group in set_orthogroups_to_propagate.copy():
-            # Check if more recent groups of the same group-lineage are already present, due to duplication. If it is the case, do not propagate the previous group belonging to this group-lineage.
+            # Check if more recent groups of the same group-lineage are already present, due to duplication. 
+            # If it is the case, do not propagate the previous group belonging to this group-lineage.
             if group in set_ancestral_groups_not_to_propagate:
                 set_orthogroups_to_propagate.discard(group)
             else:
-                # Check if at least one descendant leaf contains the group of interest. If not, the group is not propagated.
+                # Check if at least one descendant leaf contains the group of interest. 
+                # If not, the group is not propagated.
                 set_leaves_with_group = mapping_group_to_leaves[group]
                 set_descendent_leaves_with_group = set_descendent_leaf_nodes.intersection(set_leaves_with_group)
                 if len(set_descendent_leaves_with_group) == 0:
@@ -162,7 +186,7 @@ def infer_ancestral_hierarchic_homology_groups(tree, mapping_leafnode_to_orthogr
 
 
 
-def obtain_all_ancestral_groups_of_a_recent_group(orthogroup):
+def obtain_all_ancestral_groups_of_a_recent_group(orthogroup: str) -> set:
     '''
     This function computes the set of all nested families containing a 
     group/subgroup of interest.
@@ -171,7 +195,6 @@ def obtain_all_ancestral_groups_of_a_recent_group(orthogroup):
     
     set_ancestral_groups = set()
     fields = str(orthogroup).split(".")
-    l = len(fields)
     new_string = str(fields.pop(0))
     set_ancestral_groups.add(new_string)
     while fields:
@@ -182,7 +205,7 @@ def obtain_all_ancestral_groups_of_a_recent_group(orthogroup):
 
 
 
-def solve_conflicts(new_group, set_groups_already_inferred):
+def solve_conflicts(new_group: str, set_groups_already_inferred: set) -> set:
     '''
     This function avoid coexistence of two successive groups of a same 
     "group lineage" in the same tree node (example: 1.4 and 1.4.2, since 
@@ -195,7 +218,7 @@ def solve_conflicts(new_group, set_groups_already_inferred):
     for group in set_groups_already_inferred:
         len_group = len(str(group))
         min_length = min(len_new_group, len_group)
-        if str(new_group)[0:min_length] == str(group)[0:min_length]: # If groups are linked by a hierarchical relationship.
+        if str(new_group)[0:min_length] == str(group)[0:min_length]: # If groups have a hierarchical relationship.
             new_group_score = len(new_group.split("."))
             group_score = len(group.split("."))
             if new_group_score > group_score: # If the new group is younger:

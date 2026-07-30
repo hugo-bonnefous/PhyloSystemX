@@ -1,14 +1,17 @@
-import networkx as nx # To manage network structures.
-import dendropy as ddp # To manage tree structures.
-import numpy as np # To manage Ornstein-Uhlenbeck process.
-import random as rd # To choose nodes randomly inside a network during its evolution.
-from math import floor # Useful numeric function.
-from math import sqrt # Useful numeric function.
+# Standard library imports
+from math import floor, sqrt
 from pathlib import Path
+import random as rd # To choose nodes randomly inside a network during its evolution.
+
+# Third party imports
+import dendropy as ddp # To manage tree structures.
+import networkx as nx # To manage network structures.
+import numpy as np # To manage Ornstein-Uhlenbeck process.
 
 
 
-def initial_network_generator(network_model, network_parameters):
+def initial_network_generator(network_model: str, 
+                              network_parameters: list) -> nx.Graph:
     '''
     This function builds a random network.
     '''
@@ -57,8 +60,15 @@ def initial_network_generator(network_model, network_parameters):
 
 
 
-def initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_range,
-                               theta_nodes, theta_density, network, n_steps, verbose):
+def initial_network_maturation(evol_type: str, 
+                               mu_nodes: float, 
+                               mu_density: float, 
+                               mu_relative_range: float,
+                               theta_nodes: float, 
+                               theta_density: float, 
+                               network: nx.Graph, 
+                               n_steps: int, 
+                               verbose: bool) -> nx.Graph:
     '''
     This function iteratively transform a random network, following a 
     given process of evolution.
@@ -83,7 +93,9 @@ def initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_rang
 
 
 
-def try_to_build_edge(evol_type, N_modified, N, list_nodes):
+def try_to_build_edge(evol_type: str, 
+                      N_modified: nx.Graph, 
+                      list_nodes: list) -> nx.Graph :
     '''
     This function tries to build a new edge inside a network, during 
     its evolution.
@@ -137,8 +149,15 @@ def try_to_build_edge(evol_type, N_modified, N, list_nodes):
 
 
 
-def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_nodes, mu_nodes, sigma_nodes,
-                                                 theta_density, mu_density, sigma_density):
+def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str, 
+                                                 network: nx.Graph, 
+                                                 n: int, 
+                                                 theta_nodes: float, 
+                                                 mu_nodes: float, 
+                                                 sigma_nodes: float,
+                                                 theta_density: float, 
+                                                 mu_density: float, 
+                                                 sigma_density: float) -> tuple[nx.Graph, int]:
     '''
     This function monitors a unitary step of network evolution (gain/loss of 
     nodes, gain/loss of edges), where the new number of nodes and edges is 
@@ -153,7 +172,7 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_no
     density = nx.density(N)
 
     # Modify the number of nodes
-    n_nodes_to_modify = int(round( theta_nodes * (mu_nodes - n_nodes) + sigma_nodes * np.random.normal(loc=0, scale=1) ))
+    n_nodes_to_modify = round( theta_nodes * (mu_nodes - n_nodes) + sigma_nodes * np.random.normal(loc=0, scale=1) )
     N_modified = N.copy()
     if n_nodes_to_modify > 0:
         for i in range(n_nodes_to_modify):
@@ -168,7 +187,7 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_no
             N_modified.add_node(new_node)
             N_modified.add_edge(new_node, first_neighbor)
     elif n_nodes_to_modify < 0:
-        list_nodes_to_iterate = list(N_modified.nodes)#
+        list_nodes_to_iterate = list(N_modified.nodes)
         list_nodes_to_delete = rd.sample(list_nodes_to_iterate, k=abs(n_nodes_to_modify))
         for node_to_delete in list_nodes_to_delete:
             N_modified.remove_node(node_to_delete)
@@ -179,12 +198,12 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_no
     n_nodes = len(list_nodes)
     n_edges = len(list(N.edges))
     new_density = theta_density * (mu_density - density) + sigma_density * np.random.normal(loc=0, scale=1) + density
-    new_number_edges = int(round( new_density * n_nodes * (n_nodes - 1) / 2 ))
+    new_number_edges = round( new_density * n_nodes * (n_nodes - 1) / 2 )
     n_edges_to_modify = new_number_edges - n_edges
     N_modified = N.copy()
     if n_edges_to_modify > 0:
         for i in range(n_edges_to_modify):
-            N_modified = try_to_build_edge(evol_type, N_modified, N, list_nodes)
+            N_modified = try_to_build_edge(evol_type, N_modified, list_nodes)
     elif n_edges_to_modify < 0:
         list_edges = list(N_modified.edges)
         list_edges_to_delete = rd.sample(list_edges, k=int(abs(n_edges_to_modify)))
@@ -196,11 +215,11 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n, theta_no
 
 
 
-def evolution_network_along_a_tree(subdir, initial_network,
-                                   theta_nodes, mu_nodes, sigma_nodes,
-                                   theta_density, mu_density, sigma_density,
-                                   p_missed_homology, p_edge_noise, edge_noise_type,
-                                   verbose, mapping_EF_to_result_files, EF, evol_type):
+def evolution_network_along_a_tree(subdir: Path, initial_network: nx.Graph,
+                                   theta_nodes: float, mu_nodes: float, sigma_nodes: float,
+                                   theta_density: float, mu_density: float, sigma_density: float,
+                                   p_missed_homology: float, p_edge_noise: float, edge_noise_type: str,
+                                   verbose: bool, mapping_EF_to_result_files: dict, EF: str, evol_type: str) -> dict:
     '''
     This functions take a network and a tree as inputs, 
     and makes the network evolve along the tree.
@@ -210,7 +229,7 @@ def evolution_network_along_a_tree(subdir, initial_network,
     the network is conserved.
     '''
 
-    mapping_treenode_to_network = dict()
+    mapping_treenode_to_network = {}
     n = 0
 
     # Loading tree
@@ -262,7 +281,7 @@ def evolution_network_along_a_tree(subdir, initial_network,
             parental_node = treenode.parent_node
             associated_network = mapping_treenode_to_network[parental_node].copy()
             parental_edge = treenode.incident_edges()[-1]
-            n_evolutionary_events = int(round(parental_edge.length))
+            n_evolutionary_events = round(parental_edge.length)
 
             for i in range(1, n_evolutionary_events+1):
                 if verbose:
@@ -279,7 +298,7 @@ def evolution_network_along_a_tree(subdir, initial_network,
         mapping_treenode_to_network[treenode] = associated_network
 
         # Writing network file as an edge list.
-        path_to_network = subdir / "Raw_networks" / f"simulated_PPIN_{str(treenode.label)}_from_PSX_NES.csv"
+        path_to_network = subdir / "Raw_networks" / f"simulated_PPIN_{treenode.label}_from_PSX_NES.csv"
         str_path_to_network = str(path_to_network)
         nx.write_edgelist(associated_network, str_path_to_network, delimiter=";", data=False)
 
@@ -295,7 +314,7 @@ def evolution_network_along_a_tree(subdir, initial_network,
 
             # All operations for leaf-associated filtered networks.
             path_to_filtered_network = (subdir / "Filtered_networks" / 
-                                        f"simulated_PPIN_{str(treenode.label)}_from_PSX_NES_filtered.csv")
+                                        f"simulated_PPIN_{treenode.label}_from_PSX_NES_filtered.csv")
             str_path_to_filtered_network = str(path_to_filtered_network)
             filtered_network = associated_network.copy()
             if p_edge_noise > 0:
@@ -317,7 +336,7 @@ def evolution_network_along_a_tree(subdir, initial_network,
                 # We obtain nodes to rename (modelling our sparse knowledge of homology relationships: we miss some)
                 n_nodes_to_rename = floor(p_missed_homology*n_nodes)
                 list_nodes_to_rename = rd.sample(list(filtered_network.nodes), n_nodes_to_rename)
-                new_labels = dict()
+                new_labels = {}
                 for node in list_nodes_to_rename:
                     n += 1
                     new_labels[node] = n
@@ -329,7 +348,7 @@ def evolution_network_along_a_tree(subdir, initial_network,
             table_orthogroups_in_networks_leaves_filtered.write( str(treenode.label) + ";" 
                                                                 + ",".join( [str(x) 
                                                                              for x in list(filtered_network.nodes)] ) 
-                                                                + "\n" ) #
+                                                                + "\n" )
 
         else:
             table_nodename_filename_internal_nodes.write( str(treenode.label) + ";" + str(path_to_network) + "\n" )
