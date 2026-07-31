@@ -238,7 +238,7 @@ def map_treenode_to_network_file(path_table_treenode_to_filepath: Path) -> dict:
             line = line.rstrip()
             if len(line) > 0:
                 fields = line.split(";")
-                nodename, networkfile = str(fields[0]), str(fields[1])
+                nodename, networkfile = str(fields[0]), Path(fields[1])
                 mapping_nodename_to_networkfile[nodename] = networkfile
 
     return mapping_nodename_to_networkfile
@@ -264,7 +264,7 @@ def load_leaf_network_content(path_table_orthogroups_in_networks_leaves_simul: P
             line = line.rstrip()
             if len(line) > 0:
                 fields = line.split(";")
-                leafname, path_network = str(fields[0]), str(fields[1])
+                leafname, path_network = str(fields[0]), Path(fields[1])
 
                 set_edges = set()
                 with path_network.open("r") as network:
