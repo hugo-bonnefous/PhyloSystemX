@@ -6,6 +6,8 @@ It is named after the idea of "phylosystemics" as introduced in [Watson et al., 
 
 If you want to learn more about PhyloSystemX performances, or if you want to use and cite this tool, please refer to [Bonnefous et al., 202X]() (yet unpublished or under review).
 
+Current stable release: v1.0.0
+
 ## PhyloSystemX in short
 INPUT: a phylogenetic tree where each **species** (leaf of the tree) is associated to an **interaction network**.
 
