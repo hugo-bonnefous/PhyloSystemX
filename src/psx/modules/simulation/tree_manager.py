@@ -1,7 +1,10 @@
+# Standard library imports
 from pathlib import Path
-
-import dendropy as ddp # To manage tree structures.
 import random as rd # To build branches of random length.
+
+# Third party imports
+import dendropy as ddp # To manage tree structures.
+
 
 
 

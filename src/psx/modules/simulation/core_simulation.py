@@ -1,10 +1,12 @@
-import os # To create files and directories.
-from pathlib import Path
-from math import sqrt # Useful numeric function.
-import time as time # Useful from time to time :) (to quantify time).
 
-import psx.modules.simulation.tree_manager as tm
+# Standard library imports
+from math import sqrt
+from pathlib import Path
+import time as time
+
+# Local imports
 import psx.modules.simulation.network_evolution as ne
+import psx.modules.simulation.tree_manager as tm
 
 
 

@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 
+# Standard library imports
 import argparse # To transform command line inputs into python variables.
 from pathlib import Path
+
+# Local imports
 from psx.modules.simulation.evolution_quantifier import compute_trajectories_and_write_output_file
 
 
 
 def parser():
-    "This function converts commandline arguments to Python variables."
-    parser = argparse.ArgumentParser(description="This script simulates the evolution of biological interaction networks and track their transformation with time.")
+    # This function converts commandline arguments to Python variables.
+    parser = argparse.ArgumentParser(description="This script simulates the evolution of "
+                                     "biological interaction networks and track their transformation with time.")
     parser.add_argument("-o", "--output-directory",
                         type=Path,
                         help="Path to the output file.")
@@ -27,11 +31,15 @@ def parser():
                         help="Mode of evolution: either 'random' or 'clustered'.")
     parser.add_argument("--network-model",
                         type=str, 
-                        help="Model of initial ancestral network used in the simulation. Either 'ER' (Erdös-Renyi), 'WS' (Watts-Strogatz) or 'BA' (Barabasi-Albert). See NetworkX documentation for further precision.")
+                        help="Model of initial ancestral network used in the simulation. "
+                        "Either 'ER' (Erdös-Renyi), 'WS' (Watts-Strogatz) or 'BA' (Barabasi-Albert). "
+                        "See NetworkX documentation for further precision.")
     parser.add_argument("--network-model-parameters",
                         nargs=3,
                         type=float,
-                        help="Model parameters used to compute initial graph: n,k,p. ER uses n 0 p; WS uses n k p; BA uses n k 0. If no preference, write 0 0 0 and default parameters will be used.")
+                        help="Model parameters used to compute initial graph: n,k,p. "
+                        "ER uses n 0 p; WS uses n k p; BA uses n k 0. "
+                        "If no preference, write 0 0 0 and default parameters will be used.")
     parser.add_argument("--n-steps",
                         type=int,
                         default=1500,
@@ -41,35 +49,45 @@ def parser():
     parser.add_argument("--theta-nodes",
                         type=float,
                         default=0.01,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network vertices). "
+                        "Elastic force pulling the number of vertices back towards the mean value.")
     parser.add_argument("--mu-nodes",
                         type=int,
                         default=500,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network vertices). "
+                        "Mean number of vertices in the network.")
     parser.add_argument("--sigma-nodes",
                         type=float,
                         default=10,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network vertices). "
+                        "Multiplicator of random fluctuations.")
     parser.add_argument("--theta-density",
                         type=float,
                         default=0.01,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network density). "
+                        "Elastic force pulling the density back towards the mean value.")
     parser.add_argument("--mu-density",
                         type=float,
                         default=0.2,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network density). "
+                        "Mean density of the network.")
     parser.add_argument("--sigma-density",
                         type=float,
                         default=0.01,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network density). "
+                        "Multiplicator of random fluctuations.")
     parser.add_argument("--mu-relative-range",
                         type=float,
                         default=0.2,
-                        help="")
+                        help="Range of Ornstein-Uhlenbeck fluctuations around the mean, relatively to mean value "
+                        "(2 standard deviations of all reached values will belong to the interval "
+                        "the interval [ µ ± mu-relative-range ]). "
+                        "Needs to be used with the flag --auto-sigma-adjustment.")
     parser.add_argument("--auto-sigma-adjustment",
                         type=bool,
                         default=True,
-                        help="")
+                        help="Optional flag. Using the values of theta, mu and mu-relative-range "
+                        "to set/constrain the value of sigma.")
 
     args = parser.parse_args()
 

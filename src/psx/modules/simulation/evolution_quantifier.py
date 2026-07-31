@@ -1,11 +1,14 @@
+# Standard library imports
+from math import sqrt
 import multiprocessing
 from pathlib import Path
 import statistics as stat
-from math import sqrt # Useful numeric function.
 
+# Third party imports
 import networkx as nx # To manage network structures.
 from tqdm import tqdm
 
+# Local imports
 import psx.modules.simulation.network_evolution as ne
 
 

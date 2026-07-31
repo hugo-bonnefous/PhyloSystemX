@@ -1,8 +1,11 @@
+# Standard library imports
 from pathlib import Path # To manage paths in a more elegant way than with strings.
 import time # Useful from time to time :) (to quantify time).
 
+# Third party imports
 import dendropy as ddp # To load trees.
 
+# Local imports
 from psx.modules.inference.core_inference import run_inference # The inference tool/methods we want to benchmark!
 from psx.modules.simulation.core_simulation import run_simulation # The evolution simulator that will create the reference datasets for the benchmark!
 

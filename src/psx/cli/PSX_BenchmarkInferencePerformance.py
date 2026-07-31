@@ -1,13 +1,25 @@
 #!/usr/bin/env python3
 
+# Standard library imports
 import argparse # To transform command line inputs into python variables.
 from pathlib import Path
+
+# Local imports
 from psx.modules.benchmark.core_benchmark import run_benchmark
 
 
 
 def parser():
-    parser = argparse.ArgumentParser(description="This program computes a benchmark of the performances of the tool PSX_AncestralNetworkInference.py. (1) First, it uses PSX_NetworkEvolutionSimulator.py to simulate the evolution of protein interaction networks along a tree. (2) Then it uses PSX_AncestralNetworkInference.py to infer ancestral networks based on 'leaf' networks. (3) Finally, it compares inferred networks to simulated ones and compute recall and precision of the method. Those computations can be parallelized for more iterations. All results are summarized in a single output file.")
+    parser = argparse.ArgumentParser(description="This program computes a benchmark of the performances of "
+                                     "the tool PSX_AncestralNetworkInference.py. "
+                                     "(1) First, it uses PSX_NetworkEvolutionSimulator.py to simulate the evolution "
+                                     "of protein interaction networks along a tree. "
+                                     "(2) Then it uses PSX_AncestralNetworkInference.py to infer ancestral networks "
+                                     "based on 'leaf' networks. "
+                                     "(3) Finally, it compares inferred networks to simulated ones and compute "
+                                     "recall and precision of the method. "
+                                     "Those computations can be parallelized for more iterations. "
+                                     "All results are summarized in a single output file.")
     parser.add_argument("-o", "--output-directory",
                         type=Path,
                         required=True,
@@ -44,53 +56,69 @@ def parser():
     parser.add_argument("--expansion-factors",
                         nargs='*',
                         type=int,
-                        help="Multiplicative factors used to expand the initial tree (do not indicate 1, already included).")
+                        help="Multiplicative factors used to expand the initial tree "
+                        "(do not indicate 1, already included).")
 
     # Evolution parameters
     parser.add_argument("--theta-nodes",
                         type=float,
                         default=0.01,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network vertices). "
+                        "Elastic force pulling the number of vertices back towards the mean value.")
     parser.add_argument("--mu-nodes",
                         type=int,
                         default=500,
-                        help="Target number of network nodes/vertices (average).")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network vertices). "
+                        "Mean number of vertices in the network.")
     parser.add_argument("--sigma-nodes",
                         type=float,
                         default=10,
-                        help="Multiplicative factor of random variation (nodes/vertices).")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network vertices). "
+                        "Multiplicator of random fluctuations.")
     parser.add_argument("--theta-density",
                         type=float,
                         default=0.01,
-                        help="")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network density). "
+                        "Elastic force pulling the density back towards the mean value.")
     parser.add_argument("--mu-density",
                         type=float,
                         default=0.02,
-                        help="Target network density (average).")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network density). "
+                        "Mean density of the network.")
     parser.add_argument("--sigma-density",
                         type=float,
                         default=0.01,
-                        help="Multiplicative factor of random variation (density)")
+                        help="Ornstein-Uhlenbeck process parameter (evolution of network density). "
+                        "Multiplicator of random fluctuations.")
     parser.add_argument("--mu-relative-range",
                         type=float,
                         default=0.2,
-                        help="")
+                        help="Range of Ornstein-Uhlenbeck fluctuations around the mean, relatively to mean value "
+                        "(2 standard deviations of all reached values will belong to "
+                        "the interval [ µ ± mu-relative-range ]). "
+                        "Needs to be used with the flag --auto-sigma-adjustment.")
     parser.add_argument("--auto-sigma-adjustment",
                         action=argparse.BooleanOptionalAction,
                         default=True,
-                        help="Setting sigma from the values of theta and mu to control random variations (default:enabled).")
+                        help="Optional flag. Using the values of theta, mu and mu-relative-range "
+                        "to set/constrain the value of sigma.")
     parser.add_argument("--p-missed-homology",
                         type=float,
                         default=0,
-                        help="Probability to 'miss' a node belonging to an homology group, represented by the probability not to inherit the hierarchic name of the parent node for the new one.")
+                        help="Probability to 'miss' a node belonging to an homology group, represented by "
+                        "the probability not to inherit the hierarchic name of the parent node for the new one.")
     parser.add_argument("--p-edge-noise",
                         type=float,
                         default=0,
-                        help="Proportion of either 'false negative' edges (modelling incomplete knowledge) or 'false positive' edges (modelling experimental biases) among leaf 'real networks'. Represents the sparsity and unreliability of the data. The direction of the effect is determined by the argument 'edge_noise_type'.")
+                        help="Proportion of either 'false negative' edges (modelling incomplete knowledge) or "
+                        "'false positive' edges (modelling experimental biases) among leaf 'real networks'. "
+                        "Represents the sparsity and unreliability of the data. "
+                        "The direction of the effect is determined by the argument 'edge_noise_type'.")
     parser.add_argument("--edge-noise-type",
                         type=str,
                         default="edge_loss",
-                        help="Type of edge noise. Either 'edge_gain' (to add false positive edges) or 'edge_loss' (to remove real edges).")
+                        help="Type of edge noise. Either 'edge_gain' (to add false positive edges) "
+                        "or 'edge_loss' (to remove real edges).")
     
     args = parser.parse_args()
 

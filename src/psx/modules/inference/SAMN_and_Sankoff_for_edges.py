@@ -1,7 +1,10 @@
+# Standard library imports
 import math  # To use math.inf (leaf scores initialization during the SAMN)
-
-import dendropy as ddp
 import numpy as np  # To build a matrix
+
+# Third party imports
+import dendropy as ddp
+
 
 
 def create_cost_matrix(cost_gain: int,

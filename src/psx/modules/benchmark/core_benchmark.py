@@ -1,7 +1,9 @@
+# Standard library imports
 import multiprocessing # To allow computation to occur on several threads / parallel computing <3
 from pathlib import Path # To manage paths in a more elegant way than with strings.
 import time # Useful from time to time :) (to quantify time).
 
+# Local imports
 import psx.modules.benchmark.analysis_tools as tool
 
 

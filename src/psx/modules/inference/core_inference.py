@@ -1,7 +1,10 @@
+# Standard library imports
 from pathlib import Path
 
+# Third party imports
 import dendropy as ddp # To manage tree structures.
 
+# Local imports
 import psx.modules.inference.inputs_manager as im
 import psx.modules.inference.infer_ancestral_orthogroups as og
 import psx.modules.inference.SAMN_and_Sankoff_for_edges as samn # SAMN: "Sankoff's Algorithm Modified for Networks"

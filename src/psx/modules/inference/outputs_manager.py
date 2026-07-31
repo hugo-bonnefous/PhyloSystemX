@@ -1,6 +1,9 @@
+# Standard library imports
 from pathlib import Path
 
+# Third party imports
 import dendropy as ddp
+
 
 
 def initialize_path_outdir_outfiles(list_subdir: list, 

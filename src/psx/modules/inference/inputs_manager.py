@@ -1,6 +1,9 @@
+# Standard library imports
 from pathlib import Path
 
+# Third party imports
 import dendropy as ddp # To manage tree structures.
+
 
 
 def name_tree_nodes(node: ddp.Node, 
