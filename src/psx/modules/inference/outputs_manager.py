@@ -86,14 +86,14 @@ def write_network_files_with_third_column(path_nodename_filename: Path,
                 for edge in list_all_edges:
                     groups = str(edge).split(";")
                     group1, group2 = str(groups[0]), str(groups[1])
-                    edge_state = str(mapping_inferred_state_of_edges_on_tree_nodes[node_label][edge])
+                    edge_value = str(mapping_inferred_state_of_edges_on_tree_nodes[node_label][edge])
             
-                    if network_type == "detailed":
-                        network_file.write(f"{group1};{group2};{edge_state}\n")
-                    elif network_type == "permissive":
+                    if network_type == "detailed": # then edge_value is a confidence score
+                        network_file.write(f"{group1};{group2};{edge_value}\n")
+                    elif network_type == "permissive": # then edge_value is a state (0.5 or 1)
                         network_file.write(f"{group1};{group2}\n")
-                    else:
-                        if edge_state == "1":
+                    else: # then network_type == "stringent", edge_value is a state (0.5 or 1) and we only conserve edges with state == 1
+                        if edge_value == "1":
                             network_file.write(f"{group1};{group2}\n")
 
 
@@ -245,7 +245,7 @@ def write_output_files_simple_all(outdir: Path,
 
 def write_output_files_hierarchic_Dollo(outdir: Path, 
                                         tree: ddp.Tree, 
-                                        mapping_inferred_state_of_edges_on_tree_nodes_Dollo: dict, 
+                                        mapping_inferred_score_of_edges_on_tree_nodes_Dollo: dict, 
                                         mapping_nodes_to_orthogroups: dict) -> tuple[Path, Path]:
 
     # Build directory architecture for outfiles
@@ -262,7 +262,7 @@ def write_output_files_hierarchic_Dollo(outdir: Path,
     write_network_files_with_third_column(path_nodename_filename, 
                                           path_directory_networks, 
                                           tree, 
-                                          mapping_inferred_state_of_edges_on_tree_nodes_Dollo, 
+                                          mapping_inferred_score_of_edges_on_tree_nodes_Dollo, 
                                           "detailed", 
                                           "Edge_score")
 

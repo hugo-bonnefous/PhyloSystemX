@@ -77,12 +77,13 @@ def run_inference(tree_file: Path,
             if verbose:
                 print("Inferring ancestral interactions - Method: SAMN (Sankoff's Algorithm Modified for Networks)...")
             cost_matrix = samn.create_cost_matrix(cost_gain, cost_loss)
-            mapping_inferred_state_of_edges_on_tree_nodes_SAMN = samn.run_Sankoff_for_edges(set_edges_in_leaves, 
-                                                                                            tree, 
-                                                                                            cost_matrix, 
-                                                                                            mapping_leafnode_to_edges, 
-                                                                                            mapping_orthogroups_to_nodes, 
-                                                                                            "simple_SAMN")
+            mapping_inferred_state_of_edges_on_tree_nodes_SAMN = samn.run_Sankoff_for_edges(
+                set_edges_in_leaves,
+                tree,
+                cost_matrix,
+                mapping_leafnode_to_edges,
+                mapping_orthogroups_to_nodes,
+                "simple_SAMN")
             if verbose:
                 print("     Done.\n")
 
@@ -91,12 +92,13 @@ def run_inference(tree_file: Path,
             if verbose:
                 print("Inferring ancestral interactions - Method: Sankoff's algorithm...")
             cost_matrix = samn.create_cost_matrix(cost_gain, cost_loss)
-            mapping_inferred_state_of_edges_on_tree_nodes_Sankoff = samn.run_Sankoff_for_edges(set_edges_in_leaves, 
-                                                                                               tree, 
-                                                                                               cost_matrix, 
-                                                                                               mapping_leafnode_to_edges, 
-                                                                                               mapping_orthogroups_to_nodes, 
-                                                                                               "simple_Sankoff")
+            mapping_inferred_state_of_edges_on_tree_nodes_Sankoff = samn.run_Sankoff_for_edges(
+                set_edges_in_leaves,
+                tree,
+                cost_matrix,
+                mapping_leafnode_to_edges,
+                mapping_orthogroups_to_nodes,
+                "simple_Sankoff")
             if verbose:
                 print("     Done.\n")
         
@@ -104,39 +106,44 @@ def run_inference(tree_file: Path,
         
             if verbose:
                 print("Inferring ancestral interactions - Method: Dollo parsimony...")
-            mapping_treenode_to_set_edges_Dollo = dollo.infer_ancestral_edges_as_orthologous_objects(tree, 
-                                                                                                     set_edges_in_leaves, 
-                                                                                                     mapping_edge_to_leaves, 
-                                                                                                     mapping_leafname_to_leafnode)
+            mapping_treenode_to_set_edges_Dollo = dollo.infer_ancestral_edges_as_orthologous_objects(
+                tree,
+                set_edges_in_leaves,
+                mapping_edge_to_leaves,
+                mapping_leafname_to_leafnode)
             if verbose:
                 print("     Done.\n")
         
         if verbose:
             print("Printing output files...")
         if inference_method == "simple_SAMN":
-            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_Sankoff(output_directory, 
-                                                                                                   tree, 
-                                                                                                   mapping_inferred_state_of_edges_on_tree_nodes_SAMN, 
-                                                                                                   mapping_nodes_to_orthogroups, 
-                                                                                                   "SAMN")
+            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_Sankoff(
+                output_directory,
+                tree,
+                mapping_inferred_state_of_edges_on_tree_nodes_SAMN,
+                mapping_nodes_to_orthogroups,
+                "SAMN")
         elif inference_method == "simple_Sankoff":
-            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_Sankoff(output_directory, 
-                                                                                                   tree, 
-                                                                                                   mapping_inferred_state_of_edges_on_tree_nodes_Sankoff, 
-                                                                                                   mapping_nodes_to_orthogroups, 
-                                                                                                   "Sankoff")
+            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_Sankoff(
+                output_directory, 
+                tree,
+                mapping_inferred_state_of_edges_on_tree_nodes_Sankoff,
+                mapping_nodes_to_orthogroups,
+                "Sankoff")
         elif inference_method == "simple_Dollo":
-            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_Dollo(output_directory, 
-                                                                                                 tree, 
-                                                                                                 mapping_treenode_to_set_edges_Dollo, 
-                                                                                                 mapping_nodes_to_orthogroups)
+            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_Dollo(
+                output_directory,
+                tree,
+                mapping_treenode_to_set_edges_Dollo,
+                mapping_nodes_to_orthogroups)
         elif inference_method == "simple_all":
-            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_all(output_directory, 
-                                                                                               tree, 
-                                                                                               mapping_inferred_state_of_edges_on_tree_nodes_SAMN, 
-                                                                                               mapping_inferred_state_of_edges_on_tree_nodes_Sankoff, 
-                                                                                               mapping_treenode_to_set_edges_Dollo, 
-                                                                                               mapping_nodes_to_orthogroups)
+            path_groups_in_networks, path_nodename_filename = om.write_output_files_simple_all(
+                output_directory,
+                tree,
+                mapping_inferred_state_of_edges_on_tree_nodes_SAMN,
+                mapping_inferred_state_of_edges_on_tree_nodes_Sankoff,
+                mapping_treenode_to_set_edges_Dollo,
+                mapping_nodes_to_orthogroups)
         else:
             print("Error: inference_method must be chosen among 'simple_SAMN', 'simple_Sankoff', 'simple_Dollo', 'simple_all'.")
         if verbose:
@@ -153,15 +160,25 @@ def run_inference(tree_file: Path,
         if verbose:
             print("     Done.\n")
 
-        mapping_treenode_to_possible_edges, mapping_possible_edge_to_leaves = dollo.infer_names_possible_edges_hierarchic_Dollo(tree, set_edges_in_leaves, set_orthogroups_in_leaves, mapping_nodes_to_orthogroups)
-        mapping_inferred_state_of_edges_on_tree_nodes_Dollo = dollo.inference_existing_edges_hierarchic_Dollo(tree, mapping_treenode_to_possible_edges, mapping_possible_edge_to_leaves)
+        mapping_treenode_to_possible_edges, mapping_possible_edge_to_leaves = dollo.infer_names_possible_edges_hierarchic_Dollo(
+            tree,
+            set_edges_in_leaves,
+            set_orthogroups_in_leaves,
+            mapping_nodes_to_orthogroups,
+            mapping_leafnode_to_edges)
+            
+        mapping_inferred_score_of_edges_on_tree_nodes_Dollo = dollo.inference_existing_edges_hierarchic_Dollo(
+            tree,
+            mapping_treenode_to_possible_edges,
+            mapping_possible_edge_to_leaves)
 
         if verbose:
             print("Printing output files...")
-        path_groups_in_networks, path_nodename_filename = om.write_output_files_hierarchic_Dollo(output_directory, 
-                                                                                                 tree, 
-                                                                                                 mapping_inferred_state_of_edges_on_tree_nodes_Dollo, 
-                                                                                                 mapping_nodes_to_orthogroups)
+        path_groups_in_networks, path_nodename_filename = om.write_output_files_hierarchic_Dollo(
+            output_directory, 
+            tree, 
+            mapping_inferred_score_of_edges_on_tree_nodes_Dollo, 
+            mapping_nodes_to_orthogroups)
         
         if verbose:
             print("     Done.\n")

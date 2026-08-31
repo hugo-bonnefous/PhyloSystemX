@@ -44,19 +44,21 @@ def run_Sankoff_for_edges(set_edges_in_leaves: set,
     # N = len(set_edges_in_leaves)
     for edge in set_edges_in_leaves:
         if inference_method == 'simple_SAMN':
-            mapping_inferred_state_of_edges_on_tree_nodes = SAMN_algorithm(edge,
-                                                                           tree,
-                                                                           cost_matrix,
-                                                                           mapping_leafnode_to_edges,
-                                                                           mapping_inferred_state_of_edges_on_tree_nodes,
-                                                                           mapping_orthogroups_to_nodes)
+            mapping_inferred_state_of_edges_on_tree_nodes = SAMN_algorithm(
+                edge,
+                tree,
+                cost_matrix,
+                mapping_leafnode_to_edges,
+                mapping_inferred_state_of_edges_on_tree_nodes,
+                mapping_orthogroups_to_nodes)
         elif inference_method == 'simple_Sankoff':
-            mapping_inferred_state_of_edges_on_tree_nodes = Sankoff_algorithm(edge,
-                                                                              tree,
-                                                                              cost_matrix,
-                                                                              mapping_leafnode_to_edges,
-                                                                              mapping_inferred_state_of_edges_on_tree_nodes,
-                                                                              mapping_orthogroups_to_nodes)
+            mapping_inferred_state_of_edges_on_tree_nodes = Sankoff_algorithm(
+                edge,
+                tree,
+                cost_matrix,
+                mapping_leafnode_to_edges,
+                mapping_inferred_state_of_edges_on_tree_nodes,
+                mapping_orthogroups_to_nodes)
         else:
             print("Error: inference_method expected to be either 'simple_SAMN' or 'simple_Sankoff'")
 
@@ -243,11 +245,12 @@ def Sankoff_algorithm(edge: str,
 
         # If the node is a leaf of the tree: initialization of costs, depending on the actual state (which is known).
         if node.is_leaf():
-            mapping_cost_of_edge_in_node, mapping_inferred_state_of_edges_on_tree_nodes = phase_one_for_leaves(node, 
-                                                                                                               edge, 
-                                                                                                               mapping_leafnode_to_edges, 
-                                                                                                               mapping_cost_of_edge_in_node, 
-                                                                                                               mapping_inferred_state_of_edges_on_tree_nodes)
+            mapping_cost_of_edge_in_node, mapping_inferred_state_of_edges_on_tree_nodes = phase_one_for_leaves(
+                node,
+                edge,
+                mapping_leafnode_to_edges,
+                mapping_cost_of_edge_in_node,
+                mapping_inferred_state_of_edges_on_tree_nodes)
         else:
             mapping_cost_of_edge_in_node = phase_one_for_internal_nodes(node, mapping_cost_of_edge_in_node, cost_matrix)
 
@@ -260,16 +263,18 @@ def Sankoff_algorithm(edge: str,
     for node in tree.preorder_internal_node_iter():
 
         if node == tree.seed_node:
-            mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_root(node, 
-                                                                               edge, 
-                                                                               mapping_cost_of_edge_in_node, 
-                                                                               mapping_inferred_state_of_edges_on_tree_nodes)
+            mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_root(
+                node,
+                edge,
+                mapping_cost_of_edge_in_node,
+                mapping_inferred_state_of_edges_on_tree_nodes)
         else:
-            mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_not_root(node, 
-                                                                                   edge, 
-                                                                                   mapping_cost_of_edge_in_node, 
-                                                                                   mapping_inferred_state_of_edges_on_tree_nodes, 
-                                                                                   cost_matrix)
+            mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_not_root(
+                node,
+                edge,
+                mapping_cost_of_edge_in_node,
+                mapping_inferred_state_of_edges_on_tree_nodes,
+                cost_matrix)
 
     return mapping_inferred_state_of_edges_on_tree_nodes
 
@@ -322,15 +327,17 @@ def SAMN_algorithm(edge: str,
             
             # If the node is a leaf of the tree: initialization of costs, depending on the actual state (which is known).
             if node.is_leaf():
-                mapping_cost_of_edge_in_node, mapping_inferred_state_of_edges_on_tree_nodes = phase_one_for_leaves(node, 
-                                                                                                                   edge, 
-                                                                                                                   mapping_leafnode_to_edges, 
-                                                                                                                   mapping_cost_of_edge_in_node, 
-                                                                                                                   mapping_inferred_state_of_edges_on_tree_nodes)
+                mapping_cost_of_edge_in_node, mapping_inferred_state_of_edges_on_tree_nodes = phase_one_for_leaves(
+                    node,
+                    edge,
+                    mapping_leafnode_to_edges,
+                    mapping_cost_of_edge_in_node,
+                    mapping_inferred_state_of_edges_on_tree_nodes)
             else:
-                mapping_cost_of_edge_in_node = phase_one_for_internal_nodes(node, 
-                                                                            mapping_cost_of_edge_in_node, 
-                                                                            cost_matrix)
+                mapping_cost_of_edge_in_node = phase_one_for_internal_nodes(
+                    node,
+                    mapping_cost_of_edge_in_node,
+                    cost_matrix)
 
         else:
         # If one of the proteins is missing, the SAMN algorithm should not be computed for the current node, 
@@ -362,15 +369,17 @@ def SAMN_algorithm(edge: str,
         # (they have already been treated).
 
             if node == tree.seed_node:
-                mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_root(node, 
-                                                                                   edge, 
-                                                                                   mapping_cost_of_edge_in_node, 
-                                                                                   mapping_inferred_state_of_edges_on_tree_nodes)
+                mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_root(
+                    node,
+                    edge,
+                    mapping_cost_of_edge_in_node,
+                    mapping_inferred_state_of_edges_on_tree_nodes)
             else:
-                mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_not_root(node, 
-                                                                                       edge, 
-                                                                                       mapping_cost_of_edge_in_node, 
-                                                                                       mapping_inferred_state_of_edges_on_tree_nodes, 
-                                                                                       cost_matrix)
+                mapping_inferred_state_of_edges_on_tree_nodes = phase_two_for_not_root(
+                    node,
+                    edge,
+                    mapping_cost_of_edge_in_node,
+                    mapping_inferred_state_of_edges_on_tree_nodes,
+                    cost_matrix)
 
     return mapping_inferred_state_of_edges_on_tree_nodes

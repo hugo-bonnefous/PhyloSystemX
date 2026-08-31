@@ -145,8 +145,8 @@ def infer_ancestral_hierarchic_homology_groups(tree: ddp.Tree,
         
         if len(list_leaves)>1:
             common_ancestor = str(tree.mrca(taxon_labels = list_leaves).label)
-            mapping_nodes_to_orthogroups[common_ancestor] = solve_conflicts(group, 
-                                                                            mapping_nodes_to_orthogroups[common_ancestor])
+            mapping_nodes_to_orthogroups[common_ancestor] = solve_conflicts(
+                group, mapping_nodes_to_orthogroups[common_ancestor])
 
 
     ## SECOND STEP: from the root, propagate every annotation of presence of a group towards the leaves. 
@@ -166,7 +166,8 @@ def infer_ancestral_hierarchic_homology_groups(tree: ddp.Tree,
 
         set_ancestral_groups_not_to_propagate = set()
         for group in set_current_node_orthogroups:
-            set_ancestral_groups_not_to_propagate = set_ancestral_groups_not_to_propagate.union(obtain_all_ancestral_groups_of_a_recent_group(group))
+            set_ancestral_groups_not_to_propagate = set_ancestral_groups_not_to_propagate.union(
+                obtain_all_ancestral_groups_of_a_recent_group(group))
         for group in set_orthogroups_to_propagate.copy():
             # Check if more recent groups of the same group-lineage are already present, due to duplication. 
             # If it is the case, do not propagate the previous group belonging to this group-lineage.
@@ -213,13 +214,13 @@ def solve_conflicts(new_group: str, set_groups_already_inferred: set) -> set:
     the existence of 1.4.2 suggests a duplication already occured for 1.4).
     '''
 
-    len_new_group = len(str(new_group))
     add_group = True
     set_groups_corrected = set_groups_already_inferred.copy()
     for group in set_groups_already_inferred:
-        len_group = len(str(group))
-        min_length = min(len_new_group, len_group)
-        if str(new_group)[0:min_length] == str(group)[0:min_length]: # If groups have a hierarchical relationship.
+        new_is_ancestor_of_group = (group == new_group or group.startswith(new_group + "."))
+        group_is_ancestor_of_new  = (new_group == group or new_group.startswith(group + "."))
+
+        if new_is_ancestor_of_group or group_is_ancestor_of_new: # If groups have a hierarchical relationship.
             new_group_score = len(new_group.split("."))
             group_score = len(group.split("."))
             if new_group_score > group_score: # If the new group is younger:
@@ -231,4 +232,5 @@ def solve_conflicts(new_group: str, set_groups_already_inferred: set) -> set:
                 break
     if add_group:
         set_groups_corrected.add(new_group)
+
     return set_groups_corrected
