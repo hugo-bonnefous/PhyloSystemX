@@ -33,7 +33,11 @@ def run_simulation(outdir: Path, evol_type: str, network_model: str, network_mod
                    theta_nodes: float, mu_nodes: float, sigma_nodes: float,
                    theta_density: float, mu_density: float, sigma_density: float,
                    mu_relative_range: float, auto_sigma_adjustment: bool,
-                   p_missed_homology: float, p_edge_noise: float, edge_noise_type: str, verbose: bool) -> dict:
+                   p_missed_homology: float, p_edge_noise: float, edge_noise_type: str,
+                   with_paralogy: bool = False,
+                   probability_duplication: float = 0.0,
+                   paralogy_edge_retention: float = 0.0,
+                   verbose: bool = True) -> dict:
 
     if auto_sigma_adjustment:
         sigma_nodes = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
@@ -70,10 +74,19 @@ def run_simulation(outdir: Path, evol_type: str, network_model: str, network_mod
     # Generating an initial random ancestral network.
     if verbose:
         print("Building initial network...")
-    initial_network = ne.initial_network_generator(network_model, network_model_parameters)
-    initial_network = ne.initial_network_maturation(evol_type, mu_nodes, mu_density, mu_relative_range,
-                                                    theta_nodes, theta_density, initial_network,
-                                                    n_maturation_steps, verbose)
+    initial_network, mapping_prefix_to_last_suffix_used = ne.initial_network_generator(network_model,
+                                                                                       network_model_parameters,
+                                                                                       with_paralogy=with_paralogy)
+    
+    initial_network, mapping_prefix_to_last_suffix_used = ne.initial_network_maturation(
+        evol_type, mu_nodes, mu_density, mu_relative_range,
+        theta_nodes, theta_density, initial_network,n_maturation_steps,
+        with_paralogy=with_paralogy,
+        probability_duplication=probability_duplication,
+        paralogy_edge_retention=paralogy_edge_retention,
+        mapping_prefix_to_last_suffix_used=mapping_prefix_to_last_suffix_used,
+        verbose=verbose)
+    
     if verbose:
         print("\n")
 
@@ -90,14 +103,18 @@ def run_simulation(outdir: Path, evol_type: str, network_model: str, network_mod
 
         mapping_EF_to_result_files[EF] = {}
         
-        mapping_EF_to_result_files = ne.evolution_network_along_a_tree(subdir, initial_network,
-                                                                       theta_nodes, mu_nodes, sigma_nodes,
-                                                                       theta_density, mu_density, sigma_density,
-                                                                       p_missed_homology, p_edge_noise, edge_noise_type,
-                                                                       verbose, mapping_EF_to_result_files, EF,
-                                                                       evol_type)
+        mapping_EF_to_result_files = ne.evolution_network_along_a_tree(
+            subdir, initial_network,
+            theta_nodes, mu_nodes, sigma_nodes,
+            theta_density, mu_density, sigma_density,
+            p_missed_homology, p_edge_noise, edge_noise_type,
+            verbose, mapping_EF_to_result_files, EF, evol_type,
+            with_paralogy=with_paralogy,
+            probability_duplication=probability_duplication,
+            paralogy_edge_retention=paralogy_edge_retention,
+            mapping_prefix_to_last_suffix_used=mapping_prefix_to_last_suffix_used)
         if verbose:
-            print("   Simulation for EF", EF, ": OK")
+            print(f"   Simulation for EF {EF}: OK")
             print("\n")
     
     # Saving simulation parameters.
@@ -105,20 +122,24 @@ def run_simulation(outdir: Path, evol_type: str, network_model: str, network_mod
     with path_command_line_reminder.open("w") as reminder:
         reminder.write("_____Parameters used for the simulation_____\n\n"
                        "*****Seed_network*****\n"
-                       "Seed network model and parameters: " +str(network_model) +" " +str(network_model_parameters) + "\n\n"
+                       f"Seed network model and parameters: {network_model} {network_model_parameters}\n\n"
                        "*****Network evolution*****\n"
-                       "theta_nodes: " + str(theta_nodes) + "\n"
-                       "mu_nodes: " + str(mu_nodes) + "\n"
-                       "sigma_nodes: " + str(sigma_nodes) + "\n"
-                       "theta_density: " + str(theta_density) + "\n"
-                       "mu_density: " + str(mu_density) + "\n"
-                       "sigma_density: " + str(sigma_density) + "\n"
-                       "p_missed_homology: " + str(p_missed_homology) + "\n"
-                       "p_edge_noise: " + str(p_edge_noise) + "(" + str(edge_noise_type) + ")" + "\n\n"
+                       f"theta_nodes: {theta_nodes}\n"
+                       f"mu_nodes: {mu_nodes}\n"
+                       f"sigma_nodes: {sigma_nodes}\n"
+                       f"theta_density: {theta_density}\n"
+                       f"mu_density: {mu_density}\n"
+                       f"sigma_density: {sigma_density}\n"
+                       f"p_missed_homology: {p_missed_homology}\n"
+                       f"p_edge_noise: {p_edge_noise} ({edge_noise_type})\n\n"
+                       "*****Paralogy*****\n"
+                        f"with_paralogy: {with_paralogy}\n"
+                        f"probability_duplication: {probability_duplication}\n"
+                        f"paralogy_edge_retention: {paralogy_edge_retention}\n\n"
                        "*****Tree parameters*****\n"
-                       "n_leaves: " + str(n_leaves) + "\n"
-                       "topology: " + str(topology) + "\n"
-                       "Expansion factors: " + str(expansion_factors) + "\n")
+                       f"n_leaves: {n_leaves}\n"
+                       f"topology: {topology}\n"
+                       f"Expansion factors: {expansion_factors}\n")
 
     computational_time = time.time() - t0
     if verbose:

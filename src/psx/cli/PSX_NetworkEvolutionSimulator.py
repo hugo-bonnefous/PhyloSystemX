@@ -53,6 +53,7 @@ def parser():
                         help="Number of leaves in the tree.")
     parser.add_argument("--topology",
                         type=str,
+                        choices=["symetrical", "asymetrical"],
                         default="symetrical",
                         help="Either 'symetrical' or 'asymetrical', indicating the topology of the tree.")
     parser.add_argument("--total-length",
@@ -127,6 +128,24 @@ def parser():
                         help="Type of edge noise. Either 'edge_gain' (to add false positive edges) "
                         "or 'edge_loss' (to remove real edges).")
 
+    # Evolution parameters (paralogy)
+    parser.add_argument("--with-paralogy",
+                        action=argparse.BooleanOptionalAction,
+                        default=False,
+                        help="Master switch: whether to enable the paralogy mechanism during network evolution.")
+    parser.add_argument("--probability-duplication",
+                        type=float,
+                        default=0.0,
+                        help="Probability that a vertex-addition event triggers the paralogy mechanism. "
+                        "0 = never triggered (equivalent to disabling paralogy); "
+                        "1 = always triggered.")
+    parser.add_argument("--paralogy-edge-retention",
+                        type=float,
+                        default=0.0,
+                        help="Probability that each edge of the parent node is retained by the new paralog node. "
+                        "0 = no edges inherited; 0.5 = each edge retained with 50%% probability; 1 = all edges inherited.")
+    
+
     parser.add_argument("-v", "--verbose",
                         action=argparse.BooleanOptionalAction,
                         default=True,
@@ -162,6 +181,9 @@ def main():
     p_missed_homology = args.p_missed_homology
     p_edge_noise = args.p_edge_noise
     edge_noise_type = args.edge_noise_type
+    with_paralogy = args.with_paralogy
+    probability_duplication = args.probability_duplication
+    paralogy_edge_retention = args.paralogy_edge_retention
     verbose = args.verbose
 
     # run_simulation() receives all args variables
@@ -185,6 +207,9 @@ def main():
                    p_missed_homology,
                    p_edge_noise,
                    edge_noise_type,
+                   with_paralogy,
+                   probability_duplication,
+                   paralogy_edge_retention,
                    verbose)
 
 

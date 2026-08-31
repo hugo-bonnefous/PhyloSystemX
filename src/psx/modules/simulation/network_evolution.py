@@ -11,7 +11,8 @@ import numpy as np # To manage Ornstein-Uhlenbeck process.
 
 
 def initial_network_generator(network_model: str, 
-                              network_parameters: list) -> nx.Graph:
+                              network_parameters: list,
+                              with_paralogy: bool = False) -> tuple[nx.Graph, dict[str, int]]:
     '''
     This function builds a random network.
     '''
@@ -56,7 +57,12 @@ def initial_network_generator(network_model: str,
     # Relabel nodes according to mapping_relabel_nodes, directly in initial_network.
     nx.relabel_nodes(initial_network, mapping_relabel_nodes, copy=False)
 
-    return initial_network
+    mapping_prefix_to_last_suffix_used = {}
+    if with_paralogy:
+        for node in initial_network.nodes:
+            mapping_prefix_to_last_suffix_used[str(node)] = 0
+
+    return initial_network, mapping_prefix_to_last_suffix_used
 
 
 
@@ -67,8 +73,12 @@ def initial_network_maturation(evol_type: str,
                                theta_nodes: float, 
                                theta_density: float, 
                                network: nx.Graph, 
-                               n_steps: int, 
-                               verbose: bool) -> nx.Graph:
+                               n_steps: int,
+                               with_paralogy: bool = False,
+                               probability_duplication: float = 0.0,
+                               paralogy_edge_retention: float = 0.0,
+                               mapping_prefix_to_last_suffix_used: dict[str, int] | None = None,
+                               verbose: bool = True) -> tuple[nx.Graph, dict[str, int]]:
     '''
     This function iteratively transform a random network, following a 
     given process of evolution.
@@ -79,18 +89,22 @@ def initial_network_maturation(evol_type: str,
     different). We do so before simulating the evolution along the tree.
     '''
 
-    n=0
-    sigma_n = mu_nodes*mu_relative_range*sqrt(theta_nodes/2)
-    sigma_d = mu_density*mu_relative_range*sqrt(theta_density/2)
-    for i in range(1, n_steps+1):
-        network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, network, n,
-                                                                  theta_nodes, mu_nodes, sigma_n,
-                                                                  theta_density, mu_density, sigma_d)
+    n = 0
+    sigma_n = mu_nodes * mu_relative_range * sqrt(theta_nodes/2)
+    sigma_d = mu_density * mu_relative_range * sqrt(theta_density/2)
+    for i in range(1, n_steps + 1):
+        network, n, mapping_prefix_to_last_suffix_used = network_evolution_Ornstein_Uhlenbeck_process(
+            evol_type, network, n,
+            theta_nodes, mu_nodes, sigma_n,
+            theta_density, mu_density, sigma_d,
+            with_paralogy=with_paralogy,
+            probability_duplication=probability_duplication,
+            paralogy_edge_retention=paralogy_edge_retention,
+            mapping_prefix_to_last_suffix_used=mapping_prefix_to_last_suffix_used)
         if verbose:
-            print("   Initial network maturation step: ", i, "/", n_steps, end="\r")
+            print(f"   Initial network maturation step: {i}/{n_steps}", end="\r")
 
-    return network
-
+    return network, mapping_prefix_to_last_suffix_used
 
 
 def try_to_build_edge(evol_type: str, 
@@ -157,7 +171,11 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str,
                                                  sigma_nodes: float,
                                                  theta_density: float, 
                                                  mu_density: float, 
-                                                 sigma_density: float) -> tuple[nx.Graph, int]:
+                                                 sigma_density: float,
+                                                 with_paralogy: bool = False,
+                                                 probability_duplication: float = 0.0,
+                                                 paralogy_edge_retention: float = 0.0,
+                                                 mapping_prefix_to_last_suffix_used: dict[str, int] | None = None) -> tuple[nx.Graph, int]:
     '''
     This function monitors a unitary step of network evolution (gain/loss of 
     nodes, gain/loss of edges), where the new number of nodes and edges is 
@@ -166,6 +184,8 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str,
 
     N = network.copy()
     if n == 0:
+        # n==0 indicates that it is the first step of evolution.
+        # All nodes are coming from initial_network_generator() and are integers.
         n = max( [int(x) for x in list(N.nodes)] )
     
     n_nodes = len(list(N.nodes))
@@ -174,19 +194,43 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str,
     # Modify the number of nodes
     n_nodes_to_modify = round( theta_nodes * (mu_nodes - n_nodes) + sigma_nodes * np.random.normal(loc=0, scale=1) )
     N_modified = N.copy()
-    if n_nodes_to_modify > 0:
+
+    if n_nodes_to_modify > 0: # add nodes
         for i in range(n_nodes_to_modify):
-            n+=1
-            new_node = str(n)
-            list_nodes = list(N_modified.nodes)
-            if evol_type == "clustered":
-                list_degrees = [ len(list(nx.neighbors(N_modified, node))) for node in list_nodes ]
-                first_neighbor = rd.sample(list_nodes, k=1, counts=list_degrees)[0]
-            else:
-                first_neighbor = rd.choice(list_nodes)
-            N_modified.add_node(new_node)
-            N_modified.add_edge(new_node, first_neighbor)
-    elif n_nodes_to_modify < 0:
+
+            if with_paralogy and rd.random() < probability_duplication: # new node emerges by duplication
+
+                parent_node = rd.choice(list(N_modified.nodes))
+                parent_node_str = str(parent_node)
+                last_suffix = mapping_prefix_to_last_suffix_used[parent_node_str]
+
+                new_name_parent = f"{parent_node_str}.{last_suffix + 1}"
+                name_paralog = f"{parent_node_str}.{last_suffix + 2}"
+                nx.relabel_nodes(N_modified, {parent_node: new_name_parent}, copy=False)
+                N_modified.add_node(name_paralog)
+
+                mapping_prefix_to_last_suffix_used[parent_node_str] = last_suffix + 2
+                mapping_prefix_to_last_suffix_used[new_name_parent] = 0
+                mapping_prefix_to_last_suffix_used[name_paralog] = 0
+
+                parent_neighbors = list(nx.neighbors(N_modified, new_name_parent))
+                for neighbor in parent_neighbors:
+                    if rd.random() < paralogy_edge_retention:
+                        N_modified.add_edge(name_paralog, neighbor)
+
+            else: # new node emerges de novo
+                n+=1
+                new_node = str(n)
+                list_nodes = list(N_modified.nodes)
+                if evol_type == "clustered":
+                    list_degrees = [ len(list(nx.neighbors(N_modified, node))) for node in list_nodes ]
+                    first_neighbor = rd.sample(list_nodes, k=1, counts=list_degrees)[0]
+                else:
+                    first_neighbor = rd.choice(list_nodes)
+                N_modified.add_node(new_node)
+                N_modified.add_edge(new_node, first_neighbor)
+        
+    elif n_nodes_to_modify < 0: # remove nodes
         list_nodes_to_iterate = list(N_modified.nodes)
         list_nodes_to_delete = rd.sample(list_nodes_to_iterate, k=abs(n_nodes_to_modify))
         for node_to_delete in list_nodes_to_delete:
@@ -201,17 +245,17 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str,
     new_number_edges = round( new_density * n_nodes * (n_nodes - 1) / 2 )
     n_edges_to_modify = new_number_edges - n_edges
     N_modified = N.copy()
-    if n_edges_to_modify > 0:
+    if n_edges_to_modify > 0: # add edges
         for i in range(n_edges_to_modify):
             N_modified = try_to_build_edge(evol_type, N_modified, list_nodes)
-    elif n_edges_to_modify < 0:
+    elif n_edges_to_modify < 0: # remove edges
         list_edges = list(N_modified.edges)
         list_edges_to_delete = rd.sample(list_edges, k=int(abs(n_edges_to_modify)))
         for edge_to_delete in list_edges_to_delete:
             N_modified.remove_edge(edge_to_delete[0], edge_to_delete[1])
     N = N_modified
 
-    return N, n
+    return N, n, mapping_prefix_to_last_suffix_used
 
 
 
@@ -219,7 +263,11 @@ def evolution_network_along_a_tree(subdir: Path, initial_network: nx.Graph,
                                    theta_nodes: float, mu_nodes: float, sigma_nodes: float,
                                    theta_density: float, mu_density: float, sigma_density: float,
                                    p_missed_homology: float, p_edge_noise: float, edge_noise_type: str,
-                                   verbose: bool, mapping_EF_to_result_files: dict, EF: str, evol_type: str) -> dict:
+                                   verbose: bool, mapping_EF_to_result_files: dict, EF: str, evol_type: str,
+                                   with_paralogy: bool = False,
+                                   probability_duplication: float = 0.0,
+                                   paralogy_edge_retention: float = 0.0,
+                                   mapping_prefix_to_last_suffix_used: dict | None = None) -> dict:
     '''
     This functions take a network and a tree as inputs, 
     and makes the network evolve along the tree.
@@ -289,10 +337,14 @@ def evolution_network_along_a_tree(subdir: Path, initial_network: nx.Graph,
                         print("         Iteration of evolution process n° ", i, "/", n_evolutionary_events, end="\r")
                     else:
                         print("         Iteration of evolution process n° ", i, "/", n_evolutionary_events)
-                associated_network, n = network_evolution_Ornstein_Uhlenbeck_process(evol_type, associated_network, n,
-                                                                                     theta_nodes, mu_nodes, sigma_nodes,
-                                                                                     theta_density, mu_density, 
-                                                                                     sigma_density)
+                associated_network, n, mapping_prefix_to_last_suffix_used = network_evolution_Ornstein_Uhlenbeck_process(
+                    evol_type, associated_network, n,
+                    theta_nodes, mu_nodes, sigma_nodes,
+                    theta_density, mu_density, sigma_density,
+                    with_paralogy=with_paralogy,
+                    probability_duplication=probability_duplication,
+                    paralogy_edge_retention=paralogy_edge_retention,
+                    mapping_prefix_to_last_suffix_used=mapping_prefix_to_last_suffix_used)
                 
         # Keeping the network in memory, linked to its treenode.
         mapping_treenode_to_network[treenode] = associated_network
@@ -372,3 +424,4 @@ def evolution_network_along_a_tree(subdir: Path, initial_network: nx.Graph,
         print(tree.as_string(schema="newick"))
 
     return mapping_EF_to_result_files
+
