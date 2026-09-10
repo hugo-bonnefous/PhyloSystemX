@@ -119,6 +119,23 @@ def parser():
                         default="edge_loss",
                         help="Type of edge noise. Either 'edge_gain' (to add false positive edges) "
                         "or 'edge_loss' (to remove real edges).")
+
+    # Paralogy parameters
+    parser.add_argument("--with-paralogy",
+                        action=argparse.BooleanOptionalAction,
+                        default=False,
+                        help="Optional flag. Whether to enable node duplication/paralogy during network evolution.")
+    parser.add_argument("--probability-duplication",
+                        type=float,
+                        default=0.0,
+                        help="Probability that a vertex-addition event triggers the paralogy mechanism. "
+                        "0 = never triggered (equivalent to disabling paralogy); "
+                        "1 = always triggered.")
+    parser.add_argument("--paralogy-edge-retention",
+                        type=float,
+                        default=0.0,
+                        help="Probability that each edge of the parent node is retained by the new paralog node. "
+                        "0 = no edges inherited; 0.5 = each edge retained with 50%% probability; 1 = all edges inherited.")
     
     args = parser.parse_args()
 

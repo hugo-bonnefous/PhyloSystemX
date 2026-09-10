@@ -75,28 +75,17 @@ def parser():
 def main():
     args = parser()
 
-    # Unpacking args as variables
-    tree_file = args.tree
-    table_leafname_filename = args.table_leafname_filename
-    output_directory = args.output_directory
-    directed = args.directed
-    inference_method = args.inference_method
-    cost_gain = args.cost_gain
-    cost_loss = args.cost_loss
-    table_leafname_orthogroups = args.table_leafname_orthogroups
-    rename_internal_treenodes = args.rename_internal_treenodes
-    verbose = args.verbose
-
     # run_inference() receives all args variables
-    run_inference(tree_file,
-                  table_leafname_filename,
-                  output_directory,
-                  directed, inference_method,
-                  cost_gain,
-                  cost_loss,
-                  table_leafname_orthogroups,
-                  rename_internal_treenodes,
-                  verbose)
+    run_inference(args.tree,
+                  args.table_leafname_filename,
+                  args.output_directory,
+                  args.directed,
+                  args.inference_method,
+                  args.cost_gain,
+                  args.cost_loss,
+                  args.table_leafname_orthogroups,
+                  args.rename_internal_treenodes,
+                  args.verbose)
 
 
 

@@ -132,7 +132,7 @@ def parser():
     parser.add_argument("--with-paralogy",
                         action=argparse.BooleanOptionalAction,
                         default=False,
-                        help="Master switch: whether to enable the paralogy mechanism during network evolution.")
+                        help="Optional flag. Whether to enable node duplication/paralogy during network evolution.")
     parser.add_argument("--probability-duplication",
                         type=float,
                         default=0.0,
@@ -160,57 +160,31 @@ def parser():
 def main():
     args = parser()
 
-    # Unpacking args as variables
-    outdir = args.output_directory
-    evol_type = args.evol_type
-    network_model = args.network_model
-    network_model_parameters = args.network_model_parameters
-    n_maturation_steps = args.n_maturation_steps
-    n_leaves = args.n_leaves
-    topology = args.topology
-    total_length = args.total_length
-    expansion_factors = args.expansion_factors
-    theta_nodes = args.theta_nodes
-    mu_nodes = args.mu_nodes
-    sigma_nodes = args.sigma_nodes
-    theta_density = args.theta_density
-    mu_density = args.mu_density
-    sigma_density = args.sigma_density
-    mu_relative_range = args.mu_relative_range
-    auto_sigma_adjustment = args.auto_sigma_adjustment
-    p_missed_homology = args.p_missed_homology
-    p_edge_noise = args.p_edge_noise
-    edge_noise_type = args.edge_noise_type
-    with_paralogy = args.with_paralogy
-    probability_duplication = args.probability_duplication
-    paralogy_edge_retention = args.paralogy_edge_retention
-    verbose = args.verbose
-
     # run_simulation() receives all args variables
-    run_simulation(outdir,
-                   evol_type,
-                   network_model,
-                   network_model_parameters,
-                   n_maturation_steps,
-                   n_leaves,
-                   topology,
-                   total_length,
-                   expansion_factors,
-                   theta_nodes,
-                   mu_nodes,
-                   sigma_nodes,
-                   theta_density,
-                   mu_density,
-                   sigma_density,
-                   mu_relative_range,
-                   auto_sigma_adjustment,
-                   p_missed_homology,
-                   p_edge_noise,
-                   edge_noise_type,
-                   with_paralogy,
-                   probability_duplication,
-                   paralogy_edge_retention,
-                   verbose)
+    run_simulation(args.output_directory,
+                   args.evol_type,
+                   args.network_model,
+                   args.network_model_parameters,
+                   args.n_maturation_steps,
+                   args.n_leaves,
+                   args.topology,
+                   args.total_length,
+                   args.expansion_factors,
+                   args.theta_nodes,
+                   args.mu_nodes,
+                   args.sigma_nodes,
+                   args.theta_density,
+                   args.mu_density,
+                   args.sigma_density,
+                   args.mu_relative_range,
+                   args.auto_sigma_adjustment,
+                   args.p_missed_homology,
+                   args.p_edge_noise,
+                   args.edge_noise_type,
+                   args.with_paralogy,
+                   args.probability_duplication,
+                   args.paralogy_edge_retention,
+                   args.verbose)
 
 
 
