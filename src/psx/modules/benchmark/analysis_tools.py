@@ -88,6 +88,7 @@ def _transform_hog_into_local_ancestor(leaf_hog: str, set_nodes_in_treenode: set
     """Return the ancestor node of leaf_hog in set_nodes_in_treenode."""
     for node in set_nodes_in_treenode:
         if str(leaf_hog).startswith(str(node) + ".") or str(leaf_hog) == str(node):
+            # print("Leaf HOG", leaf_hog, "is a descendant of node", node, type(node), node in set_nodes_in_treenode)
             return node
     return None
 
@@ -101,6 +102,7 @@ def _map_ancestral_nodes_to_leaf_nodes(leaf_name: str, leaf_hog_set: set,
     for leaf_hog in leaf_hog_set:
         ancestor = _transform_hog_into_local_ancestor(leaf_hog, set_nodes_in_treenode)
         if ancestor is not None:
+            # print(ancestor, leaf_name, leaf_hog)
             mapping_ancestornode_to_leaf_to_leafnodes[ancestor][leaf_name].add(leaf_hog)
     return mapping_ancestornode_to_leaf_to_leafnodes
 
@@ -113,9 +115,14 @@ def _map_ancestral_nodes_to_leaf_nodes_for_all_leaves(set_nodes_in_treenode: set
     """Map ancestral nodes to their leaf descendants in each leaf."""
     mapping_ancestornode_to_leaf_to_leafnodes = {}
 
+    # Initialization of the dictionary mapping_ancestornode_to_leaf_to_leafnodes
     for ancestral_node in set_nodes_in_treenode:
+        # print(ancestral_node, type(ancestral_node))
         mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node] = {}
+        for leaf_name in list_leaves:
+                    mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node][leaf_name] = set()
 
+    for ancestral_node in set_nodes_in_treenode:
         for leaf_name in list_leaves:
             mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node][leaf_name] = set()
 

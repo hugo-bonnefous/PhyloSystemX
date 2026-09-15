@@ -38,7 +38,7 @@ def parser():
                         help="Optional flag. Interpret edges as directed. (default: False)")
     parser.add_argument("-i", "--inference-method",
                         type=str,
-                        choices=['simple_SAMN', 'simple_Sankoff', 'simple_Dollo', 'simple_all', 'hierarchic_Dollo'],
+                        choices=['simple_SAMN', 'simple_Sankoff', 'simple_Dollo', 'simple_all', 'hierarchical_Dollo'],
                         default="simple_SAMN",
                         help="Optional. Describe the inference method you want to apply between 'simple_SAMN', "
                         "'simple_Sankoff', 'simple_Dollo' and 'simple_all'. "

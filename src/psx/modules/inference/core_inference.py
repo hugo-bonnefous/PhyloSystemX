@@ -144,17 +144,16 @@ def run_inference(tree_file: Path,
                 mapping_inferred_state_of_edges_on_tree_nodes_Sankoff,
                 mapping_treenode_to_set_edges_Dollo,
                 mapping_nodes_to_orthogroups)
-        else:
-            print("Error: inference_method must be chosen among 'simple_SAMN', 'simple_Sankoff', 'simple_Dollo', 'simple_all'.")
+
         if verbose:
             print("     Done.\n")
             print("End of computation.")
 
 
-    elif inference_method == "hierarchic_Dollo":
+    elif inference_method == "hierarchical_Dollo":
 
         if verbose:
-            print("Inferring ancestral orthogroups - Method: hierarchic...")
+            print("Inferring ancestral orthogroups - Method: hierarchical...")
         mapping_nodes_to_orthogroups = og.infer_ancestral_hierarchic_homology_groups(tree, 
                                                                                      mapping_leafnode_to_orthogroups)
         if verbose:
@@ -183,9 +182,5 @@ def run_inference(tree_file: Path,
         if verbose:
             print("     Done.\n")
             print("End of computation.")
-    
-
-    else:
-        print("Error: inference_method must be chosen among 'simple_SAMN', 'simple_Sankoff', 'simple_Dollo', 'simple_all' and 'hierarchic_Dollo'.")
 
     return path_groups_in_networks, path_nodename_filename

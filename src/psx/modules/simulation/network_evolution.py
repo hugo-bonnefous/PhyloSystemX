@@ -185,8 +185,9 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str,
     N = network.copy()
     if n == 0:
         # n==0 indicates that it is the first step of evolution.
-        # All nodes are coming from initial_network_generator() and are integers.
-        n = max( [int(x) for x in list(N.nodes)] )
+        # We need to initialize the variable "n" that will be used to name new nodes.
+        n = max( [int(x.split('.')[0]) for x in list(N.nodes)] )
+        # int(x.split('.')[0]) is equivalent to int(x) if no paralogy is involved.
     
     n_nodes = len(list(N.nodes))
     density = nx.density(N)
@@ -229,6 +230,9 @@ def network_evolution_Ornstein_Uhlenbeck_process(evol_type: str,
                     first_neighbor = rd.choice(list_nodes)
                 N_modified.add_node(new_node)
                 N_modified.add_edge(new_node, first_neighbor)
+
+                if with_paralogy:
+                    mapping_prefix_to_last_suffix_used[new_node] = 0
         
     elif n_nodes_to_modify < 0: # remove nodes
         list_nodes_to_iterate = list(N_modified.nodes)
