@@ -8,6 +8,7 @@ import dendropy as ddp # To load trees.
 # Local imports
 from psx.modules.inference.core_inference import run_inference # The inference tool/methods we want to benchmark!
 from psx.modules.simulation.core_simulation import run_simulation # The evolution simulator that will create the reference datasets for the benchmark!
+from psx.modules.inference.infer_ancestral_orthogroups import obtain_all_ancestral_groups_of_a_recent_group
 
 
 def _hkey(label):
@@ -84,61 +85,23 @@ def _recall_precision(tp: set, simul: set, infer: set) -> tuple:
 
 
 
-def _transform_hog_into_local_ancestor(leaf_hog: str, set_nodes_in_treenode: set) -> str | None:
-    """Return the ancestor node of leaf_hog in set_nodes_in_treenode."""
-    for node in set_nodes_in_treenode:
-        if str(leaf_hog).startswith(str(node) + ".") or str(leaf_hog) == str(node):
-            # print("Leaf HOG", leaf_hog, "is a descendant of node", node, type(node), node in set_nodes_in_treenode)
-            return node
-    return None
+def build_mapping_leaf_to_ancestornode_to_leafnodes(mapping_leafname_to_content: dict) -> dict:
+    """Build a mapping of leaf names to ancestor nodes to leaf nodes."""
+    mapping_leafname_to_ancestornode_to_leafnodes = {}
 
+    for leaf_name in mapping_leafname_to_content:
+        mapping_leafname_to_ancestornode_to_leafnodes[leaf_name] = {}
 
+        leaf_hog_set = mapping_leafname_to_content[leaf_name]["orthogroups"]
 
-def _map_ancestral_nodes_to_leaf_nodes(leaf_name: str, leaf_hog_set: set,
-                                       set_nodes_in_treenode: set,
-                                       mapping_ancestornode_to_leaf_to_leafnodes: dict) -> dict:
-    """Return the ancestor vertices of leaf vertices (in a given treenode)."""
+        for leaf_hog in leaf_hog_set:
+            set_ancestral_states = obtain_all_ancestral_groups_of_a_recent_group(leaf_hog)
+            for ancestor in set_ancestral_states:
+                if ancestor not in mapping_leafname_to_ancestornode_to_leafnodes[leaf_name]:
+                    mapping_leafname_to_ancestornode_to_leafnodes[leaf_name][ancestor] = set()
+                mapping_leafname_to_ancestornode_to_leafnodes[leaf_name][ancestor].add(leaf_hog)
 
-    for leaf_hog in leaf_hog_set:
-        ancestor = _transform_hog_into_local_ancestor(leaf_hog, set_nodes_in_treenode)
-        if ancestor is not None:
-            # print(ancestor, leaf_name, leaf_hog)
-            mapping_ancestornode_to_leaf_to_leafnodes[ancestor][leaf_name].add(leaf_hog)
-    return mapping_ancestornode_to_leaf_to_leafnodes
-
-
-
-def _map_ancestral_nodes_to_leaf_nodes_for_all_leaves(set_nodes_in_treenode: set,
-                                                      list_leaves: list,
-                                                      mapping_leafname_to_content: dict,
-                                                      hierarchical: bool = False) -> dict:
-    """Map ancestral nodes to their leaf descendants in each leaf."""
-    mapping_ancestornode_to_leaf_to_leafnodes = {}
-
-    # Initialization of the dictionary mapping_ancestornode_to_leaf_to_leafnodes
-    for ancestral_node in set_nodes_in_treenode:
-        # print(ancestral_node, type(ancestral_node))
-        mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node] = {}
-        for leaf_name in list_leaves:
-                    mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node][leaf_name] = set()
-
-    for ancestral_node in set_nodes_in_treenode:
-        for leaf_name in list_leaves:
-            mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node][leaf_name] = set()
-
-            leaf_hog_set = mapping_leafname_to_content[leaf_name]["orthogroups"]
-
-            if hierarchical:
-                mapping_ancestornode_to_leaf_to_leafnodes = _map_ancestral_nodes_to_leaf_nodes(
-                    leaf_name,
-                    leaf_hog_set,
-                    set_nodes_in_treenode,
-                    mapping_ancestornode_to_leaf_to_leafnodes)
-            else:
-                if ancestral_node in leaf_hog_set:
-                    mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node][leaf_name].add(ancestral_node)
-
-    return mapping_ancestornode_to_leaf_to_leafnodes
+    return mapping_leafname_to_ancestornode_to_leafnodes
 
 
 
@@ -148,18 +111,15 @@ def compute_conservation_in_leaves(set_nodes_in_treenode: set,
                                    list_leaves: list,
                                    hierarchical: bool = False) -> tuple:
 
-    mapping_ancestornode_to_leaf_to_leafnodes = _map_ancestral_nodes_to_leaf_nodes_for_all_leaves(
-        set_nodes_in_treenode=set_nodes_in_treenode,
-        list_leaves=list_leaves,
-        mapping_leafname_to_content=mapping_leafname_to_content,
-        hierarchical=hierarchical)
+    mapping_leafname_to_ancestornode_to_leafnodes = build_mapping_leaf_to_ancestornode_to_leafnodes(
+        mapping_leafname_to_content=mapping_leafname_to_content)
 
     # Compute average conservation between treenode and leaves.
     conservation_orthogroups, conservation_edges = 0, 0
 
-    for ancestral_node in mapping_ancestornode_to_leaf_to_leafnodes:
-        for leaf in mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node]:
-            if len(mapping_ancestornode_to_leaf_to_leafnodes[ancestral_node][leaf]) > 0:
+    for ancestral_node in set_nodes_in_treenode:
+        for leaf in list_leaves:
+            if ancestral_node in mapping_leafname_to_ancestornode_to_leafnodes[leaf]:
                 conservation_orthogroups += 1
     conservation_orthogroups = conservation_orthogroups / (len(set_nodes_in_treenode) * len(list_leaves))
 
@@ -167,24 +127,26 @@ def compute_conservation_in_leaves(set_nodes_in_treenode: set,
     for edge in set_edges_in_treenode:
         node1, node2 = edge.split(";")
         for leaf in list_leaves:
-            set_node1_children = mapping_ancestornode_to_leaf_to_leafnodes[node1][leaf]
-            set_node2_children = mapping_ancestornode_to_leaf_to_leafnodes[node2][leaf]
+            if (node1 in mapping_leafname_to_ancestornode_to_leafnodes[leaf] and
+                node2 in mapping_leafname_to_ancestornode_to_leafnodes[leaf]):
 
-            if len(set_node1_children) > 0 and len(set_node2_children) > 0:
+                set_node1_children = mapping_leafname_to_ancestornode_to_leafnodes[leaf][node1]
+                set_node2_children = mapping_leafname_to_ancestornode_to_leafnodes[leaf][node2]
+
                 set_edges_leaf = mapping_leafname_to_content[leaf]["edges"]
-                found = False
-                for child1 in set_node1_children:
-                    for child2 in set_node2_children:
-                        edge_child = _sort_pair(child1, child2)
-                        if edge_child in set_edges_leaf:
-                            conservation_edges += 1
-                            found = True
-                            break
-                    if found:
-                        break
+                set_potential_edges_of_interest = {f"{a};{b}" for a, b in
+                                                   {_sort_pair(child1, child2)
+                                                    for child1 in set_node1_children 
+                                                    for child2 in set_node2_children}}
+                set_actual_edges = set_potential_edges_of_interest.intersection(set_edges_leaf)
+                
+                if set_actual_edges:
+                    conservation_edges += 1
+
     conservation_edges = conservation_edges / (len(set_edges_in_treenode) * len(list_leaves))
 
     return conservation_orthogroups, conservation_edges
+
 
 
 def compute_networks_similarity(treenode_label: str, 
